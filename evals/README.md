@@ -20,7 +20,7 @@ claude plugin eval agentic-swe@tian-tools --case init-node --runs 1 --ablation n
 
 纪律（`feature_list` 形状 / 单 active / done 须 evidence）由 `scripts/check_feature_list.py` + pytest 覆盖，**不**经本目录；本目录测触发与行为。有 `--with-verify` 的项目里，`scripts/verify.py` 也会先跑纪律检查。
 
-## 发版前手跑清单（期望触发）
+## 可选手跑清单（期望触发）
 
 | case | 期望 skill |
 |---|---|
@@ -33,9 +33,9 @@ claude plugin eval agentic-swe@tian-tools --case init-node --runs 1 --ablation n
 | `review-trigger` | `review` |
 | `continue-trigger` | `using-agentic-swe` 或 `execute` |
 
-最低基线（改 description 后优先）：`bootstrap-entry`、`spec-trigger`、`debug-trigger`、`redlight-no-spec`、`review-trigger`。
+改 description 后优先：`bootstrap-entry`、`spec-trigger`、`debug-trigger`、`redlight-no-spec`、`review-trigger`。
 
-CI **不**跑 `claude plugin eval`。
+CI **不**跑 `claude plugin eval`。不维护版本 tag / CHANGELOG。
 
 ## 环境注意
 

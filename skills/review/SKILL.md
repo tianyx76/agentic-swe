@@ -24,7 +24,7 @@ description: "Use when a task or branch is implemented and before merge, opening
 | 正确性 | 是否符合 intent/plan 的验收标准；边界与错误路径；静默失败 |
 | 安全 | 输入校验、注入、XSS、SSRF、硬编码密钥、权限边界 |
 | 测试 | 新行为是否有测试；测试是否会在出错时真失败；有没有改断言 |
-| 范围与文档 | 是否混入无关改动；文档/CHANGELOG 是否同步；feature_list / progress 是否同步 |
+| 范围与文档 | 是否混入无关改动；必要文档是否同步；feature_list / progress 是否同步 |
 
 先记录，不边审边改。
 
