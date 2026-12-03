@@ -7,13 +7,15 @@ from datetime import date
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
-INIT = SKILL / "skills" / "init" / "scripts" / "init.py"
+INIT = SKILL / "skills" / "init" / "scripts" / "check_init.py"
 
 
 def run_init(proj: Path, extra=(), env=None, apply=True):
     args = [sys.executable, "-I", str(INIT), "--target", str(proj)]
     if apply:
         args.append("--apply")
+    else:
+        args.append("--dry-run")
     args.extend(extra)
     return subprocess.run(
         args,
@@ -160,7 +162,7 @@ def test_skill_scripts_use_skill_dir():
         'allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" *)'
         in text
     )
-    assert "禁止调用 init.py" in text
+    assert "禁止" in text and "--apply" in text
     assert "python -I" in text and "PYTHONPATH" in text
 
 
@@ -234,12 +236,12 @@ def test_check_init_list_and_stack(tmp_path):
     assert "PROJECT_NAME" in data and "STACK" in data
 
 
-def test_scripts_layout_has_lib_and_check():
+def test_scripts_layout_single_check_init():
     scripts = SKILL / "skills" / "init" / "scripts"
-    assert (scripts / "check_init.py").is_file()
-    assert (scripts / "scaffold_lib.py").is_file()
-    assert (scripts / "init.py").is_file()
-    assert "紧急" in (scripts / "init.py").read_text(encoding="utf-8")
+    py_files = sorted(p.name for p in scripts.glob("*.py"))
+    assert py_files == ["check_init.py"]
+    text = (scripts / "check_init.py").read_text(encoding="utf-8")
+    assert "--list" in text and "--stack" in text and "--apply" in text
 
 
 def test_metadata_has_no_template_placeholders():
@@ -529,8 +531,8 @@ def test_init_is_idempotent_and_preserves_progress(tmp_path):
 
 
 def test_copy_tree_skips_cache_artifacts(tmp_path):
-    lib_path = SKILL / "skills" / "init" / "scripts" / "scaffold_lib.py"
-    _spec = importlib.util.spec_from_file_location("scaffold_lib_mod", lib_path)
+    lib_path = SKILL / "skills" / "init" / "scripts" / "check_init.py"
+    _spec = importlib.util.spec_from_file_location("check_init_mod", lib_path)
     assert _spec is not None and _spec.loader is not None
     mod = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(mod)

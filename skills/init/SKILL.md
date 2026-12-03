@@ -41,7 +41,7 @@ python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" --target <项目> --stack 
 
 `--list` 输出 `相对路径<TAB>层名`（并打印 `scaffold=` 根路径）。`--stack` 输出 JSON 占位符建议。把清单给用户确认；未确认前不要写盘。
 
-### 2.2 你落盘（禁止调用 init.py 做日常初始化）
+### 2.2 你落盘（禁止对本脚本加 `--apply` 做日常初始化）
 
 对清单中**尚不存在**的路径：
 

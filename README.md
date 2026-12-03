@@ -73,7 +73,7 @@ claude plugin uninstall agentic-swe
 # python -I <skill>/scripts/check_init.py --target <项目> --agents agents
 ```
 
-智能体落盘；`check_init.py` 是门禁。`scripts/init.py` 仅供测试/紧急机械落盘。
+智能体落盘；唯一脚本 `check_init.py`（`--list` / `--stack` / 验收；`--apply` 仅紧急）。
 
 分层生成（脚手架在插件根 `scaffold/{core,claude,cursor,verify,global}/`；skill 目录保持浅层）：
 

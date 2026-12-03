@@ -1,6 +1,6 @@
 # 安装（init）
 
-智能体按 `SKILL.md` 从脚手架落盘；`check_init.py` 只验收。
+智能体按 `SKILL.md` 从脚手架落盘；唯一脚本 `check_init.py` 负责计划 / 占位符 / 验收。
 
 ## 脚手架与检查
 
@@ -14,7 +14,7 @@ python -I <本 skill 目录>/scripts/check_init.py --target <项目> --stack [--
 python -I <本 skill 目录>/scripts/check_init.py --target <项目> --agents <选择> [--with-verify] [--with-gitignore]
 ```
 
-脚本分工：`check_init.py`（门禁）+ `scaffold_lib.py`（契约库）+ `init.py`（仅测试/紧急机械落盘）。
+`--apply` 仅 pytest / 紧急机械落盘；日常不要用。
 
 脚手架（插件根，非 skill 内）：`scaffold/{core,claude,cursor,verify,global}/`。
 
@@ -44,8 +44,6 @@ global/（--global）→ ~/.claude 层
 - 已有 `scripts/verify.py` 且与模板不一致时，不把 hook 指向它。
 - Python + verify + 已存在 `.venv`：默认不接 hook；确认可信后再接。
 - Codex / 其它读 AGENTS 的宿主：只要核心文件契约。
-
-`scripts/init.py`：**仅 pytest / 紧急机械落盘**；日常 init 不要跑它。
 
 ## 迁移旧版（只有 CLAUDE.md）
 
