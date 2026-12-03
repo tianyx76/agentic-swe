@@ -1,0 +1,75 @@
+# {{PROJECT_NAME}}
+
+{{PROJECT_NAME}} 的 agent 共用说明（人看 `README.md`）。
+
+## 命令
+
+- 安装依赖：{{INSTALL_CMD}}
+- 测试：{{TEST_CMD}}
+- Lint：{{LINT_CMD}}
+- 类型检查：{{TYPECHECK_CMD}}
+- 完整验证：{{VERIFY_CMD}}
+
+## 启动
+
+写代码前：
+
+1. `pwd` 确认工作目录
+2. 读完本文件
+3. 跑「完整验证」
+4. **若失败：只许修到绿**——禁止推进/切换 `docs/workflow/feature_list.json` 的 `active_id`，禁止开新功能
+5. 读 `docs/workflow/progress.md` 与 `docs/workflow/feature_list.json`
+6. 需要时读项目文档（README / docs）；`git log --oneline -5`
+
+## 工作规则
+
+- **功能真相源**：`docs/workflow/feature_list.json`（做什么、状态、证据）
+- **实施步骤**：当前功能的 `plan.md`（怎么做）；二者勿混用
+- **一次一个**：同时只允许一个 `active_id` / `in-progress`
+- **验证后才能称完成**：按上面命令实跑并留下输出
+- **不越界**：不改与当前 feature 无关的文件
+- **可续跑**：收工后下次能直接跑完整验证
+
+## 完成定义
+
+功能标 `done` 当且仅当：
+
+- [ ] 行为已实现，对应 `plan.md` 勾完
+- [ ] 完整验证已实跑
+- [ ] `feature_list` 该项 `evidence` 为非空数组，每项含 `cmd` / `result` / `date`
+- [ ] `review` 通过
+
+没有输出或 `evidence` 为空数组 `[]` 不算完成。
+
+`evidence` 示例：
+
+```json
+[{"cmd": "uv run pytest -q", "result": "exit 0; 12 passed", "date": "YYYY-MM-DD"}]
+```
+
+## 收尾
+
+1. 更新 `progress.md`（Active Feature、「验证结果」、下一步；追加会话日志）
+2. 同步 `feature_list.json`（status / evidence）
+3. **`active_id`**：仅当功能已 `done`、或用户明确换功能时清空/切换；评审未过或仍在做 → **保持** `in-progress` 与当前 `active_id`
+4. 记录未解决阻塞；提交到安全状态
+
+## 工作流
+
+使用 `agentic-swe`：`spec` → `plan` → `execute` → `review`；异常用 `debug`。开 PR / 宣称完成走 `review`。
+
+- **L1**：单文件低风险且用户确认 → 可直接做（可不进 feature_list，跳过 spec/plan）
+- **L2**：先 `intent.md` + `plan.md`，并登记 feature_list，批准后实现
+- **L3**：高风险时按需自建 ADR / 回滚说明（不预生成目录）
+- **发版 / 教训**：版本与变更写项目 CHANGELOG；重复踩坑写入约定或 `docs/workflow/lessons.md`（若有）
+
+## 约定
+
+- 注释、文档默认中文；标识符与命令保持英文
+- 提交用 Conventional Commits
+- **安全红线**：不把密钥写入仓库；不读 `.env`/私钥；私网工具与外连权限跟宿主走（本工作流不替代沙箱）
+- （在此补充：命名、目录、错误处理）
+
+## 上下文压缩
+
+上下文紧张时：重写 `progress.md` 的「当前状态 / 关键决策 / 下一步」，保留 `active_id` 与未决阻塞；**不要改写或删除**「会话日志」已有条目。细日志以追加为准，不靠聊天记忆。

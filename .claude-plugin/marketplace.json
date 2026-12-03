@@ -1,0 +1,15 @@
+{
+  "name": "tian-tools",
+  "description": "tian 的个人开发插件",
+  "owner": {
+    "name": "tian"
+  },
+  "plugins": [
+    {
+      "name": "agentic-swe",
+      "source": ".",
+      "description": "软件工程工作流 + 项目管理（脚手架与技能）",
+      "category": "development"
+    }
+  ]
+}

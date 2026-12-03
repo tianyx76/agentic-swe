@@ -1,0 +1,19 @@
+{
+  "name": "agentic-swe",
+  "version": "2.2.0",
+  "description": "软件工程工作流 + 项目管理：脚手架与 7 个技能（非模型运行时）。覆盖规格、计划、执行、调试、评审与跨会话状态。",
+  "author": {
+    "name": "tian"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/tianyx76/agentic-swe",
+  "homepage": "https://github.com/tianyx76/agentic-swe",
+  "keywords": [
+    "agentic-swe",
+    "swe",
+    "workflow",
+    "tdd",
+    "debugging",
+    "code-review"
+  ]
+}

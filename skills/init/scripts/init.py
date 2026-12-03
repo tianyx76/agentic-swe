@@ -1,0 +1,516 @@
+"""agentic-swe init：生成项目或全局工作流。
+
+项目级默认只写目标目录；--global 才写 ~/.claude（或 CLAUDE_CONFIG_DIR）。
+只新建缺失文件；已存在的一律保留，不覆盖、不备份。
+已有指令文件由 agent 按 SKILL.md 的“已有内容合并”改写。
+
+模板分层（skills/init/templates/）：
+- core/     中性核心
+- claude/   --agents claude
+- cursor/   --agents cursor
+- verify/   --with-verify
+- global/   --global
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from datetime import date
+from pathlib import Path
+
+SKILL_ROOT = Path(__file__).resolve().parents[1]
+TEMPLATES = SKILL_ROOT / "templates"
+CORE_TEMPLATE = TEMPLATES / "core"
+CLAUDE_TEMPLATE = TEMPLATES / "claude"
+CURSOR_TEMPLATE = TEMPLATES / "cursor"
+VERIFY_TEMPLATE = TEMPLATES / "verify"
+GLOBAL_TEMPLATE = TEMPLATES / "global"
+EXECUTABLES = {"verify.py"}
+HOOK_TARGETS = {"verify.py": "scripts/verify.py"}
+IGNORED_DIRS = {"__pycache__", ".pytest_cache"}
+
+
+def detect_stack(target: Path) -> dict[str, str]:
+    """按项目清单文件判断技术栈与常用命令。"""
+    python_markers = ("pyproject.toml", "requirements.txt", "setup.py", "setup.cfg")
+    if any((target / name).exists() for name in python_markers):
+        pyproject = target / "pyproject.toml"
+        uses_uv = (target / "uv.lock").exists()
+        if pyproject.exists() and not uses_uv:
+            try:
+                uses_uv = "[tool.uv]" in pyproject.read_text(encoding="utf-8")
+            except OSError:
+                uses_uv = False
+        if uses_uv:
+            return {
+                "name": "python-uv",
+                "install": "uv sync",
+                "test": "uv run pytest -q",
+                "lint": "uv run ruff check .",
+                "type": "uv run pyright",
+            }
+        if pyproject.exists():
+            install = "pip install -e ."
+        else:
+            install = "pip install -r requirements.txt"
+        return {
+            "name": "python",
+            "install": install,
+            "test": "python -m pytest -q",
+            "lint": "python -m ruff check .",
+            "type": "python -m pyright",
+        }
+    if (target / "package.json").exists():
+        pm = "npm"
+        if (target / "bun.lockb").exists() or (target / "bun.lock").exists():
+            pm = "bun"
+        elif (target / "pnpm-lock.yaml").exists():
+            pm = "pnpm"
+        elif (target / "yarn.lock").exists():
+            pm = "yarn"
+        scripts: dict[str, str] = {}
+        try:
+            data = json.loads((target / "package.json").read_text(encoding="utf-8"))
+            if isinstance(data, dict) and isinstance(data.get("scripts"), dict):
+                scripts = {str(key): str(value) for key, value in data["scripts"].items()}
+        except (OSError, json.JSONDecodeError):
+            scripts = {}
+        test = "npm test" if pm == "npm" else f"{pm} test"
+        lint = "npm run lint" if pm == "npm" else f"{pm} run lint"
+        if "test" not in scripts:
+            test = f"{pm} run test --if-present"
+        if "lint" not in scripts:
+            lint = f"{pm} run lint --if-present"
+        has_tsconfig = (target / "tsconfig.json").exists()
+        typecheck = ""
+        if has_tsconfig:
+            typecheck = (
+                "npx tsc --noEmit" if pm == "npm" else f"{pm} exec tsc --noEmit"
+            )
+        return {
+            "name": f"node-{pm}",
+            "install": f"{pm} install",
+            "test": test,
+            "lint": lint,
+            "type": typecheck,
+        }
+    if (target / "go.mod").exists():
+        return {
+            "name": "go",
+            "install": "go mod download",
+            "test": "go test ./...",
+            "lint": "go vet ./...",
+            "type": "",
+        }
+    if (target / "Cargo.toml").exists():
+        return {
+            "name": "rust",
+            "install": "cargo fetch",
+            "test": "cargo test",
+            "lint": "cargo clippy -- -D warnings",
+            "type": "",
+        }
+    return {"name": "generic", "install": "", "test": "", "lint": "", "type": ""}
+
+
+def render(text: str, values: dict[str, str]) -> str:
+    for key, value in values.items():
+        text = text.replace("{{" + key + "}}", value)
+    return text
+
+
+def parse_agents(raw: str) -> set[str]:
+    """解析 --agents；agents/codex 只生成核心；all = claude+cursor。"""
+    values = {item.strip().lower() for item in raw.split(",") if item.strip()}
+    if "all" in values:
+        values = {"claude", "cursor"}
+    values.discard("agents")
+    values.discard("codex")
+    unknown = values - {"claude", "cursor"}
+    if unknown:
+        raise SystemExit(f"unknown --agents value: {', '.join(sorted(unknown))}")
+    return values
+
+
+def merge_actions(
+    *parts: dict[str, list[str]],
+) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {"wrote": [], "kept": []}
+    for part in parts:
+        out["wrote"].extend(part["wrote"])
+        out["kept"].extend(part["kept"])
+    return out
+
+
+def copy_tree(
+    source: Path,
+    target: Path,
+    values: dict[str, str],
+    dry_run: bool,
+    with_gitignore: bool = False,
+) -> dict[str, list[str]]:
+    """把某一层模板复制到目标项目（相对路径保持不变）。"""
+    actions: dict[str, list[str]] = {"wrote": [], "kept": []}
+    if not source.is_dir():
+        return actions
+    for src in sorted(source.rglob("*")):
+        if not src.is_file():
+            continue
+        rel = src.relative_to(source)
+        rel_posix = rel.as_posix()
+        if (
+            any(part in IGNORED_DIRS for part in rel.parts)
+            or src.suffix == ".pyc"
+            or ".bak." in src.name
+            or (rel.name == ".gitignore" and not with_gitignore)
+        ):
+            continue
+        dest = target / rel
+        if dest.exists():
+            actions["kept"].append(rel_posix)
+            continue
+        if dry_run:
+            actions["wrote"].append(rel_posix)
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(render(src.read_text(encoding="utf-8"), values), encoding="utf-8")
+        if src.name in EXECUTABLES:
+            try:
+                os.chmod(dest, 0o755)
+            except OSError:
+                pass
+        actions["wrote"].append(rel_posix)
+    return actions
+
+
+def strip_hooks(target: Path, written: list[str]) -> None:
+    """去掉 hooks，只保留 permissions（无 verify 或不需要 Stop 门禁时）。"""
+    settings_rel = ".claude/settings.json"
+    if settings_rel not in written:
+        return
+    path = target / settings_rel
+    try:
+        settings = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return
+    settings.pop("hooks", None)
+    path.write_text(
+        json.dumps(settings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def untrusted_hooks(target: Path, values: dict[str, str]) -> set[str]:
+    """找出已存在但与模板不一致的 hook 脚本。"""
+    untrusted: set[str] = set()
+    for name, rel in HOOK_TARGETS.items():
+        dest = target / rel
+        src = VERIFY_TEMPLATE / rel
+        if not dest.exists() or not src.exists():
+            continue
+        expected = render(src.read_text(encoding="utf-8"), values)
+        actual = dest.read_text(encoding="utf-8")
+        if actual != expected:
+            untrusted.add(name)
+    return untrusted
+
+
+def harden_settings(
+    target: Path,
+    values: dict[str, str],
+    written: list[str],
+    dry_run: bool,
+    venv_untrusted: bool,
+) -> list[str]:
+    """写入 settings.json 前，剔除可信度不足的 hook。"""
+    settings_rel = ".claude/settings.json"
+    untrusted_scripts = untrusted_hooks(target, values)
+    if venv_untrusted:
+        reason = "检测到已存在的 .venv，未确认可信"
+        hint = "确认可信后加 --trust-venv 重新运行"
+    elif untrusted_scripts:
+        reason = "hook 脚本与模板不一致"
+        hint = "确认可信后请手动添加"
+    else:
+        return []
+    names = "、".join(sorted(untrusted_scripts)) if untrusted_scripts else "全部 hook"
+    if settings_rel not in written:
+        return [f"安全：settings.json 已存在，且{reason}（{names}）；未修改，请手动检查 hook"]
+    if dry_run:
+        return [f"安全：{reason}（{names}），不会生成 hook"]
+    path = target / settings_rel
+    try:
+        settings = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return [f"安全：{reason}，且 settings.json 无法解析；请手动检查 hook"]
+    if venv_untrusted:
+        settings.pop("hooks", None)
+    else:
+        hooks = settings.get("hooks") or {}
+        for hook_name, entries in list(hooks.items()):
+            kept = []
+            for entry in entries:
+                commands = [
+                    item.get("command", "")
+                    for item in entry.get("hooks", [])
+                    if isinstance(item, dict)
+                ]
+                if any(
+                    name in command for command in commands for name in untrusted_scripts
+                ):
+                    continue
+                kept.append(entry)
+            if kept:
+                hooks[hook_name] = kept
+            else:
+                hooks.pop(hook_name, None)
+        settings["hooks"] = hooks
+        if not hooks:
+            settings.pop("hooks", None)
+    path.write_text(
+        json.dumps(settings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return [f"安全：{reason}（{names}），已跳过 hook；{hint}"]
+
+
+def next_step_for(stack: dict[str, str], with_verify: bool) -> str:
+    name = stack["name"]
+    if with_verify:
+        return "填 AGENTS.md 的约定/陷阱/决策；跑 python -I scripts/verify.py"
+    if name == "python-uv":
+        return "先跑 uv sync；再按 AGENTS.md 命令跑测试/lint/类型检查"
+    if name.startswith("python"):
+        return "建 venv 后安装依赖；再按 AGENTS.md 命令跑测试/lint/类型检查"
+    return "填 AGENTS.md 的命令/约定/陷阱/决策；跑项目验证"
+
+
+def report(
+    title: str,
+    target: Path,
+    stack_name: str,
+    next_step: str,
+    actions: dict[str, list[str]],
+    dry_run: bool,
+) -> None:
+    print(title)
+    print(f"目标：{target}")
+    print(f"技术栈：{stack_name}")
+    if dry_run:
+        print(f"干跑：计划新建 {len(actions['wrote'])} 个，已存在 {len(actions['kept'])} 个")
+        for rel in actions["wrote"]:
+            print(f"  计划 {rel}")
+        print("提示：加 --apply 写入")
+    else:
+        print(f"新建：{len(actions['wrote'])}，保留：{len(actions['kept'])}")
+    for rel in actions["kept"]:
+        print(f"  保留 {rel}（已存在，不覆盖）")
+    print(f"下一步：{next_step}")
+
+
+def hook_python(is_python: bool) -> str:
+    """hook 解释器：Python 栈用项目相对 venv；其他栈用 PATH 上的 python。"""
+    if not is_python:
+        return "python"
+    relative = ".venv/Scripts/python.exe" if os.name == "nt" else ".venv/bin/python"
+    return "${CLAUDE_PROJECT_DIR}/" + relative
+
+
+def verify_cmd_line(with_verify: bool) -> str:
+    if with_verify:
+        return "python -I scripts/verify.py"
+    return "跑上面的测试 / Lint / 类型检查"
+
+
+def init_project(
+    target: Path,
+    dry_run: bool,
+    agents: set[str],
+    trust_venv: bool,
+    with_gitignore: bool,
+    with_verify: bool,
+) -> int:
+    if target.exists() and not target.is_dir():
+        print(f"不是目录：{target}", file=sys.stderr)
+        return 1
+    stack = detect_stack(target)
+    is_python = stack["name"].startswith("python")
+    want_claude = "claude" in agents
+    want_cursor = "cursor" in agents
+    venv_exists = (target / ".venv").exists()
+    use_venv_hook = with_verify and want_claude and is_python
+    venv_untrusted = use_venv_hook and venv_exists and not trust_venv
+    if use_venv_hook and not venv_exists:
+        print(
+            "警告：未发现 .venv；Claude Stop hook 需要它。"
+            "请先运行 uv sync（uv 项目）或 python -m venv .venv。",
+            file=sys.stderr,
+        )
+    if not (target / ".gitignore").exists() and not with_gitignore:
+        print(
+            "未发现 .gitignore；如需生成基础版，确认后加 --with-gitignore。",
+            file=sys.stderr,
+        )
+    if not with_verify:
+        print(
+            "未生成 scripts/verify.py；验证命令已写入 AGENTS.md。"
+            "需要跨 agent 脚本门禁时加 --with-verify。",
+            file=sys.stderr,
+        )
+    legacy = (target / "CLAUDE.md").exists() and not (target / "AGENTS.md").exists()
+    if legacy:
+        if want_claude:
+            print(
+                "检测到旧版 CLAUDE.md：已保留，不备份。"
+                "请把已有内容并入 AGENTS.md，再把 CLAUDE.md 改写为 @AGENTS.md 导入层。",
+                file=sys.stderr,
+            )
+        else:
+            print(
+                "检测到旧版 CLAUDE.md：已保留；本次不生成 CLAUDE.md。"
+                "建议加 --agents claude，合并内容后再改写为 @AGENTS.md 导入层。",
+                file=sys.stderr,
+            )
+    values = {
+        "PROJECT_NAME": target.name or "project",
+        "DATE": date.today().isoformat(),
+        "INSTALL_CMD": stack["install"],
+        "TEST_CMD": stack["test"],
+        "LINT_CMD": stack["lint"],
+        "TYPECHECK_CMD": stack["type"],
+        "VERIFY_CMD": verify_cmd_line(with_verify),
+        "PYTHON": hook_python(is_python),
+    }
+    if not dry_run:
+        target.mkdir(parents=True, exist_ok=True)
+
+    layers = [
+        copy_tree(CORE_TEMPLATE, target, values, dry_run, with_gitignore=with_gitignore),
+    ]
+    if want_claude:
+        layers.append(copy_tree(CLAUDE_TEMPLATE, target, values, dry_run))
+    if want_cursor:
+        layers.append(copy_tree(CURSOR_TEMPLATE, target, values, dry_run))
+    if with_verify:
+        layers.append(copy_tree(VERIFY_TEMPLATE, target, values, dry_run))
+    actions = merge_actions(*layers)
+
+    if want_claude:
+        if with_verify:
+            for warning in harden_settings(
+                target, values, actions["wrote"], dry_run, venv_untrusted
+            ):
+                print(warning, file=sys.stderr)
+        else:
+            strip_hooks(target, actions["wrote"])
+    report(
+        "Agentic SWE 初始化（项目）",
+        target,
+        stack["name"],
+        next_step_for(stack, with_verify),
+        actions,
+        dry_run,
+    )
+    return 0
+
+
+def init_global(dry_run: bool) -> int:
+    config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or (Path.home() / ".claude"))
+    values: dict[str, str] = {}
+    actions: dict[str, list[str]] = {"wrote": [], "kept": []}
+
+    claude = GLOBAL_TEMPLATE / "CLAUDE.md"
+    dest = config / "CLAUDE.md"
+    if dest.exists():
+        actions["kept"].append("CLAUDE.md")
+    elif dry_run:
+        actions["wrote"].append("CLAUDE.md")
+    else:
+        config.mkdir(parents=True, exist_ok=True)
+        dest.write_text(render(claude.read_text(encoding="utf-8"), values), encoding="utf-8")
+        actions["wrote"].append("CLAUDE.md")
+
+    rules_dir = config / "rules"
+    for src in sorted((GLOBAL_TEMPLATE / "rules").glob("*.md")):
+        dest = rules_dir / src.name
+        if dest.exists():
+            actions["kept"].append(f"rules/{src.name}")
+            continue
+        if dry_run:
+            actions["wrote"].append(f"rules/{src.name}")
+            continue
+        rules_dir.mkdir(parents=True, exist_ok=True)
+        dest.write_text(render(src.read_text(encoding="utf-8"), values), encoding="utf-8")
+        actions["wrote"].append(f"rules/{src.name}")
+
+    lessons = config / "lessons.md"
+    if lessons.exists():
+        actions["kept"].append("lessons.md")
+    elif dry_run:
+        actions["wrote"].append("lessons.md")
+    else:
+        lessons.write_text(
+            (GLOBAL_TEMPLATE / "lessons.md").read_text(encoding="utf-8"), encoding="utf-8"
+        )
+        actions["wrote"].append("lessons.md")
+
+    report(
+        "Agentic SWE 初始化（全局）",
+        config,
+        "global",
+        "注意：未修改 ~/.claude/settings.json；全局权限请自行决定",
+        actions,
+        dry_run,
+    )
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure:
+            reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="Agentic SWE 初始化器")
+    parser.add_argument("--target", default=".", help="项目目录（默认当前目录）")
+    parser.add_argument("--global", dest="global_install", action="store_true", help="安装全局层")
+    parser.add_argument("--apply", action="store_true", help="确认写盘（默认只打印计划）")
+    parser.add_argument("--dry-run", action="store_true", help="只打印计划（默认行为）")
+    parser.add_argument(
+        "--agents",
+        default="agents",
+        help="逗号分隔：claude,cursor,agents,codex,all（默认 agents=仅核心）",
+    )
+    parser.add_argument(
+        "--trust-venv",
+        action="store_true",
+        help="确认项目已有 .venv 可信，允许 hook 使用其中的解释器",
+    )
+    parser.add_argument(
+        "--with-gitignore",
+        action="store_true",
+        help="项目没有 .gitignore 时，确认后生成基础版",
+    )
+    parser.add_argument(
+        "--with-verify",
+        action="store_true",
+        help="生成可移植 scripts/verify.py（命令与 AGENTS.md 同源）；Claude 才接 Stop hook",
+    )
+    args = parser.parse_args(argv)
+    write = args.apply and not args.dry_run
+    dry_run = not write
+
+    if args.global_install:
+        return init_global(dry_run)
+    return init_project(
+        Path(args.target).resolve(),
+        dry_run,
+        parse_agents(args.agents),
+        args.trust_venv,
+        args.with_gitignore,
+        args.with_verify,
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,37 @@
+{
+  "name": "agentic-swe",
+  "version": "2.2.0",
+  "description": "软件工程工作流 + 项目管理（脚手架与技能，非运行时）",
+  "author": {
+    "name": "tian"
+  },
+  "homepage": "https://github.com/tianyx76/agentic-swe",
+  "repository": "https://github.com/tianyx76/agentic-swe",
+  "license": "MIT",
+  "keywords": [
+    "agentic-swe",
+    "swe",
+    "workflow",
+    "tdd",
+    "debugging",
+    "code-review"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "agentic-swe",
+    "shortDescription": "软件工程工作流 + 项目管理",
+    "longDescription": "软件工程工作流 + 项目管理：脚手架与技能（不做模型运行时），覆盖规格、计划、执行、调试、评审与跨会话状态。",
+    "developerName": "tian",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write",
+      "Interactive"
+    ],
+    "defaultPrompt": [
+      "在这个项目中初始化 agentic-swe 工作流。"
+    ],
+    "websiteURL": "https://github.com/tianyx76/agentic-swe"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"{{PYTHON}}\" -I -S \"${CLAUDE_PROJECT_DIR}/scripts/verify.py\"",
+            "timeout": 90
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/credentials*)",
+      "Read(**/*.key)",
+      "Read(**/id_rsa*)",
+      "Read(**/*.p12)",
+      "Read(**/*.pem)",
+      "Read(**/.npmrc)"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "active_id": null,
+  "features": [
+    {
+      "id": "feat-001",
+      "name": "示例功能（请改名或删除）",
+      "status": "not-started",
+      "dependencies": [],
+      "intent": "",
+      "plan": "",
+      "evidence": []
+    }
+  ]
+}

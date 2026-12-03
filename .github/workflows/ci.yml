@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify repository metadata
+        run: |
+          origin="$(git remote get-url origin)"
+          expected="https://github.com/tianyx76/agentic-swe"
+          case "$origin" in
+            "$expected"|"$expected.git") ;;
+            *) echo "repository metadata drift: $origin"; exit 1 ;;
+          esac
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test tools
+        run: python -m pip install --quiet --upgrade pytest ruff pyright
+
+      - name: Run tests
+        # includes scripts/check_feature_list.py discipline cases; not claude plugin eval
+        run: python -m pytest tests -q
+
+      - name: Lint
+        run: python -m ruff check .
+
+      - name: Type check
+        run: python -m pyright skills tests
