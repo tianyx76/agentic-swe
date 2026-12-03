@@ -41,7 +41,7 @@ jobs:
         run: python -m pip install --quiet --upgrade pytest ruff pyright
 
       - name: Run tests
-        # includes scripts/check_feature_list.py discipline cases; not claude plugin eval
+        # includes feature_list discipline cases; not claude plugin eval
         run: python -m pytest tests -q
 
       - name: Lint

@@ -18,7 +18,7 @@ claude plugin eval agentic-swe@tian-tools --case init-node --runs 1 --ablation n
 
 `results/` 是运行产物，已在 `.gitignore` 中忽略。
 
-纪律（`feature_list` 形状 / 单 active / done 须 evidence）由 `scripts/check_feature_list.py` + pytest 覆盖，**不**经本目录；本目录测触发与行为。有 `--with-verify` 的项目里，`scripts/verify.py` 也会先跑纪律检查。
+纪律（`feature_list` 形状 / 单 active / done 须 evidence）由 verify 模板里的 `check_feature_list.py` + pytest 覆盖，**不**经本目录；本目录测触发与行为。有 `--with-verify` 的项目里，`scripts/verify.py` 也会先跑纪律检查。
 
 ## 可选手跑清单（期望触发）
 

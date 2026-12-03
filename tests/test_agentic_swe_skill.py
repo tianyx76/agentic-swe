@@ -101,7 +101,7 @@ def test_distribution_files_exist():
 
 
 def test_plugin_has_no_legacy_files():
-    for rel in ["SKILL.md", "metadata.json", "references", "hooks"]:
+    for rel in ["SKILL.md", "metadata.json", "references", "hooks", "scripts"]:
         assert not (SKILL / rel).exists(), rel
 
 

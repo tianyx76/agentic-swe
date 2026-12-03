@@ -13,7 +13,6 @@ VERIFY_DIR = (
 )
 TEMPLATE = VERIFY_DIR / "verify.py"
 CHECKER = VERIFY_DIR / "check_feature_list.py"
-PLUGIN_CHECKER = Path(__file__).resolve().parents[1] / "scripts" / "check_feature_list.py"
 
 
 def write_verify(tmp_path: Path, commands: list[str]) -> Path:
@@ -53,10 +52,8 @@ def test_template_has_placeholders():
     assert "check_feature_list" in text
 
 
-def test_checker_synced_with_plugin_script():
-    assert CHECKER.read_text(encoding="utf-8") == PLUGIN_CHECKER.read_text(
-        encoding="utf-8"
-    )
+def test_checker_script_exists():
+    assert CHECKER.is_file()
 
 
 def test_no_commands_exits_zero(tmp_path):

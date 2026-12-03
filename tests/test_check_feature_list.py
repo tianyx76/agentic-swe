@@ -5,7 +5,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "scripts" / "check_feature_list.py"
+SCRIPT = (
+    ROOT
+    / "skills"
+    / "init"
+    / "templates"
+    / "verify"
+    / "scripts"
+    / "check_feature_list.py"
+)
 
 
 def load_mod():

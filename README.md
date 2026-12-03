@@ -79,7 +79,7 @@ verify/（--with-verify）
 
 `feature_list.json` 管功能状态与证据；`plan.md` 管当前功能的实施步骤；同时只允许一个 `active_id`。`evidence` 为 `[{cmd, result, date}, ...]`；验证红灯时只许修到绿，禁止开新功能。
 
-本地 / CI 可用纪律检查（不进 Stop hook）。`--with-verify` 时会生成 `scripts/check_feature_list.py`，且 `scripts/verify.py` **先**跑纪律再跑测试/lint：
+`--with-verify` 时在用户项目生成 `scripts/check_feature_list.py` 与 `scripts/verify.py`（先纪律再测试/lint）：
 
 ```bash
 python -I scripts/check_feature_list.py docs/workflow/feature_list.json
