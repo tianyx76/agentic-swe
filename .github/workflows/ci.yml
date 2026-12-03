@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,7 +22,7 @@ jobs:
       PYTHONUNBUFFERED: "1"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Verify repository metadata
         run: |
@@ -36,16 +37,18 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
 
       - name: Install test tools
         run: python -m pip install --quiet --upgrade pytest ruff pyright
 
-      - name: Run tests
-        # includes feature_list discipline cases; not claude plugin eval
-        run: python -m pytest tests -q
-
+      # Fail fast on style/types before the suite
       - name: Lint
         run: python -m ruff check .
 
       - name: Type check
         run: python -m pyright skills tests
+
+      - name: Run tests
+        # includes feature_list discipline cases; not claude plugin eval
+        run: python -m pytest tests -q

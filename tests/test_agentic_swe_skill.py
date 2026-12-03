@@ -95,9 +95,15 @@ def test_distribution_files_exist():
     assert (SKILL / ".cursor-plugin" / "plugin.json").exists()
     readme = (SKILL / "README.md").read_text(encoding="utf-8")
     assert "github.com/tianyx76/agentic-swe" in readme
-    ci = SKILL / ".github" / "workflows" / "ci.yml"
-    if ci.exists():
-        assert "pytest" in ci.read_text(encoding="utf-8")
+    assert "[MIT](LICENSE)" in readme or "License: MIT" in readme
+    assert "## 开发" in readme
+    ci = (SKILL / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "pytest" in ci
+    assert "permissions:" in ci and "contents: read" in ci
+    assert "concurrency:" in ci
+    assert "actions/checkout@" in ci
+    assert (SKILL / ".github" / "dependabot.yml").exists()
+    assert (SKILL / ".github" / "SECURITY.md").exists()
 
 
 def test_plugin_has_no_legacy_files():
@@ -106,7 +112,9 @@ def test_plugin_has_no_legacy_files():
 
 
 def test_license_and_no_version_field():
-    assert (SKILL / "LICENSE").exists()
+    license_text = (SKILL / "LICENSE").read_text(encoding="utf-8")
+    assert license_text.startswith("MIT License")
+    assert "Copyright (c) 2026" in license_text
     assert not (SKILL / "CHANGELOG.md").exists()
     assert not (SKILL / "scripts").exists()
     for rel in (
@@ -117,6 +125,17 @@ def test_license_and_no_version_field():
         data = json.loads((SKILL / rel).read_text(encoding="utf-8"))
         assert "version" not in data, rel
         assert data["license"] == "MIT"
+
+
+def test_repo_hygiene_files():
+    gitignore = (SKILL / ".gitignore").read_text(encoding="utf-8")
+    assert ".env" in gitignore
+    assert "evals/results/" in gitignore
+    assert ".venv/" in gitignore
+    attrs = (SKILL / ".gitattributes").read_text(encoding="utf-8")
+    assert "text=auto" in attrs
+    assert "*.sh" in attrs and "eol=lf" in attrs
+    assert "*.png binary" in attrs
 
 
 def test_skill_scripts_use_skill_dir():

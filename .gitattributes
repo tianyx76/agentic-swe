@@ -1,2 +1,21 @@
-* text=auto
+# Normalize text to LF in the object DB; check out LF (scripts/CI stay portable on Windows).
+# After changing this file: git add --renormalize .
+* text=auto eol=lf
+
+*.md text eol=lf
+*.py text eol=lf
 *.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary

@@ -1,5 +1,8 @@
 # agentic-swe
 
+[![ci](https://github.com/tianyx76/agentic-swe/actions/workflows/ci.yml/badge.svg)](https://github.com/tianyx76/agentic-swe/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 软件工程工作流 + 项目管理：7 个情境触发的技能，覆盖规格、计划、执行、调试、评审，外加项目脚手架与状态。
 
 **通用性插件**（技术栈无关、多智能体契约同一套）；形态对齐 [Claude Code Skills/Plugins](https://code.claude.com/docs/en/skills)。栈与宿主适配层在项目 `init` 时再定。
@@ -119,8 +122,24 @@ python -I scripts/verify.py
 
 刻意**不写 `version`**（以 `main` 为真相源）。Claude `plugin validate` 可能对缺 version / 缺 icon 报警，属已知警告。新 Codex 也支持根目录 Agent Plugins `plugin.json`；本仓仍用 `.codex-plugin` 兼容层，避免与 Claude/Cursor 清单冲突。
 
+## 开发（本仓库）
+
+```bash
+python -m pip install pytest ruff pyright
+python -m ruff check .
+python -m pyright skills tests
+python -m pytest tests -q
+```
+
+`claude plugin validate .` 可检查 Claude 清单（缺 `version` / icon 为已知警告）。`claude plugin eval` 手跑，不堵合并。
+
 ## 限制
 
 - 本机 `claude plugin eval` 对部分 case 可能报 `unrecognized_model`；scaffold 注入以实际 harness 为准。
 - 插件技能打包形态面向 Claude Code；其它宿主通过 **core 文件契约** 使用同一工作流。
-- CI 跑插件自测；`claude plugin eval` 手跑，不堵合并。
+- CI 跑插件自测；评测不进默认 CI。
+
+## 安全与许可证
+
+- 漏洞私下报告见 [.github/SECURITY.md](.github/SECURITY.md)。
+- 许可证：[MIT](LICENSE)。
