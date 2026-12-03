@@ -145,6 +145,26 @@ def test_multi_harness_manifests():
         assert data["name"] == "agentic-swe", rel
         assert "version" not in data, rel
         assert data["skills"] == "./skills/", rel
+        # 无 hooks 时不要写空 hooks:{}（会覆盖默认发现）
+        assert "hooks" not in data, rel
+
+    codex = json.loads((SKILL / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    iface = codex["interface"]
+    assert iface["displayName"] == "agentic-swe"
+    assert iface["category"] == "Developer Tools"
+    assert set(iface["capabilities"]) == {"Interactive", "Read", "Write"}
+
+    cursor = json.loads((SKILL / ".cursor-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    assert cursor["displayName"] == "agentic-swe"
+    assert "mcpServers" not in cursor
+
+    market = json.loads((SKILL / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    assert market["name"] == "tian-tools"
+    assert market["owner"]["name"] == "tian"
+    entry = market["plugins"][0]
+    assert entry["name"] == "agentic-swe"
+    assert entry["source"] in ("./", ".")
+    assert entry["source"].startswith(".")
 
 
 def test_eval_cases_are_well_formed():

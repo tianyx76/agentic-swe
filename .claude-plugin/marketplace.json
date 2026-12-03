@@ -2,14 +2,26 @@
   "name": "tian-tools",
   "description": "tian 的个人开发插件",
   "owner": {
-    "name": "tian"
+    "name": "tian",
+    "url": "https://github.com/tianyx76"
   },
   "plugins": [
     {
       "name": "agentic-swe",
-      "source": ".",
-      "description": "软件工程工作流 + 项目管理（脚手架与技能）",
-      "category": "development"
+      "source": "./",
+      "description": "软件工程工作流 + 项目管理：脚手架与 7 个技能（非模型运行时）",
+      "category": "development",
+      "homepage": "https://github.com/tianyx76/agentic-swe",
+      "repository": "https://github.com/tianyx76/agentic-swe",
+      "license": "MIT",
+      "keywords": [
+        "agentic-swe",
+        "swe",
+        "workflow",
+        "tdd",
+        "debugging",
+        "code-review"
+      ]
     }
   ]
 }

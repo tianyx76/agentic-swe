@@ -1,8 +1,9 @@
 {
   "name": "agentic-swe",
-  "description": "软件工程工作流 + 项目管理（脚手架与技能，非运行时）",
+  "description": "软件工程工作流 + 项目管理：脚手架与 7 个技能（非模型运行时）。覆盖规格、计划、执行、调试、评审与跨会话状态。",
   "author": {
-    "name": "tian"
+    "name": "tian",
+    "url": "https://github.com/tianyx76"
   },
   "homepage": "https://github.com/tianyx76/agentic-swe",
   "repository": "https://github.com/tianyx76/agentic-swe",
@@ -16,7 +17,6 @@
     "code-review"
   ],
   "skills": "./skills/",
-  "hooks": {},
   "interface": {
     "displayName": "agentic-swe",
     "shortDescription": "软件工程工作流 + 项目管理",
@@ -24,9 +24,9 @@
     "developerName": "tian",
     "category": "Developer Tools",
     "capabilities": [
+      "Interactive",
       "Read",
-      "Write",
-      "Interactive"
+      "Write"
     ],
     "defaultPrompt": [
       "在这个项目中初始化 agentic-swe 工作流。"

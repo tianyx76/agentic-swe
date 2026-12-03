@@ -109,6 +109,16 @@ python -I scripts/verify.py
 4. 按问题规模执行：L1 直接做，L2 先 spec，L3 再加 ADR/审计/回滚。
 5. 同一变更交付面：实现 + 测试 + 注释/文档 + 受影响配套；只改实现源文件不算完成。
 
+## 插件清单（三宿主）
+
+| 宿主 | 清单 | 说明 |
+|---|---|---|
+| Claude Code | `.claude-plugin/plugin.json` + `marketplace.json` | 官方：manifest 可选但建议有；技能默认扫根目录 `skills/`；marketplace `source` 用 `./` |
+| Codex | `.codex-plugin/plugin.json` | 兼容布局；须 `skills: "./skills/"`；`interface` 供目录展示；无 hooks 时勿写空 `hooks:{}` |
+| Cursor | `.cursor-plugin/plugin.json` | 单插件仓无需 `marketplace.json`；显式 `skills: "./skills/"`；无 hooks/MCP 时省略对应字段 |
+
+刻意**不写 `version`**（以 `main` 为真相源）。Claude `plugin validate` 可能对缺 version / 缺 icon 报警，属已知警告。新 Codex 也支持根目录 Agent Plugins `plugin.json`；本仓仍用 `.codex-plugin` 兼容层，避免与 Claude/Cursor 清单冲突。
+
 ## 限制
 
 - 本机 `claude plugin eval` 对部分 case 可能报 `unrecognized_model`；scaffold 注入以实际 harness 为准。
