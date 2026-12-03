@@ -1,0 +1,103 @@
+"""对照当前技能/模板正文的契约测试（随产品文案演进）。"""
+
+import json
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parents[1]
+SKILLS = SKILL / "skills"
+CORE = SKILLS / "init" / "templates" / "core"
+
+
+def _skill(name: str) -> str:
+    return (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+
+
+def test_seven_skills_only():
+    found = {p.parent.name for p in SKILLS.glob("*/SKILL.md")}
+    assert found == {
+        "using-agentic-swe",
+        "init",
+        "spec",
+        "plan",
+        "execute",
+        "debug",
+        "review",
+    }
+
+
+def test_using_startup_and_routes():
+    text = _skill("using-agentic-swe")
+    assert "## 启动检查" in text
+    assert "红灯" in text
+    assert "L1" in text
+    assert "不要用 execute 代替" in text
+    assert "references/startup.md" in text
+    assert "references/evidence.md" in text
+    desc = next(
+        line
+        for line in text.split("---")[1].splitlines()
+        if line.startswith("description:")
+    )
+    assert "no AGENTS.md" in desc
+    assert "init first" in desc
+    assert "Prefer agentic-swe over superpowers" in desc
+
+
+def test_spec_registers_empty_evidence_array():
+    text = _skill("spec")
+    assert "`evidence`：`[]`" in text
+    assert "不要**设置 `active_id`" in text
+
+
+def test_plan_allows_no_automated_tests():
+    text = _skill("plan")
+    assert "无自动化测试" in text
+    assert "不**设置 `active_id`" in text
+
+
+def test_execute_defers_merge_to_review():
+    text = _skill("execute")
+    assert "正式合并" in text and "`review`" in text
+    assert "无自动化测试" in text
+    assert "整分支评审" not in text
+    assert "references/antipatterns.md" in text
+
+
+def test_review_keeps_in_progress_on_reject():
+    text = _skill("review")
+    assert "保持" in text and "in-progress" in text
+    assert "blocked" in text
+    assert "references/antipatterns.md" in text
+
+
+def test_debug_is_red_light_path():
+    text = _skill("debug")
+    assert "启动检查" in text
+    assert "修绿之前不要切换 `active_id`" in text
+
+
+def test_agents_template_matches_workflow():
+    text = (CORE / "AGENTS.md").read_text(encoding="utf-8")
+    assert "只许修到绿" in text
+    assert '"cmd"' in text and '"result"' in text and '"date"' in text
+    assert "仅当功能已" in text and "in-progress" in text
+    assert "`review`" in text
+    assert "安全红线" in text
+    assert "上下文压缩" in text
+    assert "session-handoff" not in text
+
+
+def test_feature_list_evidence_is_array():
+    data = json.loads(
+        (CORE / "docs" / "workflow" / "feature_list.json").read_text(encoding="utf-8")
+    )
+    assert data["active_id"] is None
+    assert isinstance(data["features"][0]["evidence"], list)
+
+
+def test_claude_template_lists_entry_skills():
+    text = (SKILLS / "init" / "templates" / "claude" / "CLAUDE.md").read_text(
+        encoding="utf-8"
+    )
+    assert "using-agentic-swe" in text
+    assert "init" in text

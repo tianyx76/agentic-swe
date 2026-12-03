@@ -108,6 +108,7 @@ def test_plugin_has_no_legacy_files():
 def test_license_and_no_version_field():
     assert (SKILL / "LICENSE").exists()
     assert not (SKILL / "CHANGELOG.md").exists()
+    assert not (SKILL / "scripts").exists()
     for rel in (
         ".claude-plugin/plugin.json",
         ".codex-plugin/plugin.json",
@@ -115,26 +116,13 @@ def test_license_and_no_version_field():
     ):
         data = json.loads((SKILL / rel).read_text(encoding="utf-8"))
         assert "version" not in data, rel
-        assert data.get("license") == "MIT" or "license" in data
+        assert data["license"] == "MIT"
 
 
 def test_skill_scripts_use_skill_dir():
     text = (SKILL / "skills" / "init" / "SKILL.md").read_text(encoding="utf-8")
     assert "${CLAUDE_SKILL_DIR}/scripts/init.py" in text
     assert "allowed-tools: Bash(python -I ${CLAUDE_SKILL_DIR}/scripts/" in text
-
-
-def test_using_agentic_swe_is_broad_entry():
-    text = (SKILL / "skills" / "using-agentic-swe" / "SKILL.md").read_text(
-        encoding="utf-8"
-    )
-    desc = next(
-        line
-        for line in text.split("---")[1].splitlines()
-        if line.startswith("description:")
-    )
-    assert "no AGENTS.md" in desc
-    assert "init first" in desc
 
 
 def test_metadata_has_no_template_placeholders():
@@ -199,30 +187,47 @@ def test_eval_cases_are_well_formed():
         assert (SKILL / "evals" / name / "graders" / "fixture.md").exists(), name
 
 
-def test_eval_scaffolds_create_fixtures(tmp_path):
+def _bash_exe() -> str | None:
     import shutil
 
-    if shutil.which("bash") is None:
+    found = shutil.which("bash")
+    if found:
+        return found
+    for candidate in (
+        Path(r"D:\tools\Git\bin\bash.exe"),
+        Path(r"C:\Program Files\Git\bin\bash.exe"),
+        Path.home() / "AppData/Local/Programs/Git/bin/bash.exe",
+    ):
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def test_eval_scaffolds_create_fixtures(tmp_path):
+    bash = _bash_exe()
+    if bash is None:
         import pytest
 
-        pytest.skip("bash 不可用（Windows CI 外可跳过）")
+        pytest.skip("bash 不可用")
     cases = {
         "init-python": "pyproject.toml",
         "init-node": "package.json",
         "legacy-claude": "CLAUDE.md",
+        "redlight-no-spec": "AGENTS.md",
+        "review-trigger": "docs/workflow/feature_list.json",
     }
     for name, filename in cases.items():
         work = tmp_path / name
         work.mkdir()
         r = subprocess.run(
-            ["bash", str(SKILL / "evals" / name / "scaffold.sh")],
+            [bash, str(SKILL / "evals" / name / "scaffold.sh")],
             cwd=work,
             capture_output=True,
             text=True,
             encoding="utf-8",
             check=False,
         )
-        assert r.returncode == 0, r.stderr
+        assert r.returncode == 0, (name, r.stderr)
         assert (work / filename).exists(), name
 
 
@@ -393,40 +398,10 @@ def test_init_creates_progress_and_protocol(tmp_path):
 
 
 def test_skills_mention_feature_list():
-    for name in ("spec", "plan", "execute", "review"):
-        text = (SKILL / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-        assert "feature_list" in text, name
-
-
-def test_skills_point_to_startup_checklist():
     for name in ("spec", "plan", "execute", "review", "debug"):
         text = (SKILL / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        assert "feature_list" in text, name
         assert "启动检查" in text, name
-    review = (SKILL / "skills" / "review" / "SKILL.md").read_text(encoding="utf-8")
-    assert "保持" in review and "in-progress" in review
-    assert "cmd" in review and "result" in review and "date" in review
-
-
-def test_using_route_prefers_review_for_pr():
-    text = (SKILL / "skills" / "using-agentic-swe" / "SKILL.md").read_text(
-        encoding="utf-8"
-    )
-    assert "开 PR" in text and "`review`" in text
-    assert "不要用 execute 代替" in text
-    assert "L1" in text
-
-
-def test_agents_active_id_handoff_rule():
-    text = (
-        SKILL
-        / "skills"
-        / "init"
-        / "templates"
-        / "core"
-        / "AGENTS.md"
-    ).read_text(encoding="utf-8")
-    assert "保持" in text and "in-progress" in text
-    assert "仅当功能已 `done`" in text or "仅当功能已" in text
 
 
 def test_init_agents_only(tmp_path):

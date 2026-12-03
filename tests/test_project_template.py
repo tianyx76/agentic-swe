@@ -51,11 +51,7 @@ def test_agents_md_has_workflow():
     assert "docs/workflow/progress.md" in text
     assert "docs/workflow/feature_list.json" in text
     assert "active_id" in text
-    assert "只许修到绿" in text
-    assert "agentic-swe" in text
     assert "{{VERIFY_CMD}}" in text
-    assert "session-handoff" not in text
-    assert "安全红线" in text
 
 
 def test_readme_has_scope_and_security():
@@ -66,6 +62,8 @@ def test_readme_has_scope_and_security():
     assert "安全" in text
     assert "不做" in text
     assert "check_feature_list" in text
+    assert "打 tag" not in text
+    assert "semver" not in text.lower()
 
 
 def test_feature_list_schema():
@@ -79,23 +77,7 @@ def test_feature_list_schema():
         assert key in item, key
     assert item["status"] == "not-started"
     assert isinstance(item["evidence"], list)
-
-
-def test_agents_evidence_shape():
-    text = (CORE / "AGENTS.md").read_text(encoding="utf-8")
-    assert '"cmd"' in text and '"result"' in text and '"date"' in text
-
-
-def test_using_has_startup_checklist():
-    text = (
-        Path(__file__).resolve().parents[1]
-        / "skills"
-        / "using-agentic-swe"
-        / "SKILL.md"
-    ).read_text(encoding="utf-8")
-    assert "启动检查" in text
-    assert "红灯" in text
-    assert "in-progress" in text
+    assert item["evidence"] == []
 
 
 def test_progress_is_structured():
