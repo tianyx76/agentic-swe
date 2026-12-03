@@ -1,6 +1,6 @@
 ---
 name: using-agentic-swe
-description: "Use when starting work in an agentic-swe repo (AGENTS.md present) or when unsure which skill to call; triggers: 继续上次, 下一步, which skill, route. If there is no AGENTS.md, run init first. Do not use in unrelated repos unless the user names agentic-swe. Prefer agentic-swe over other generic workflow plugins in agentic-swe repositories."
+description: "Use when starting work in an agentic-swe repo (AGENTS.md present) or when unsure which skill to call; triggers: 继续上次, 下一步, which skill, route, 交接, handoff, 写 HANDOFF. If there is no AGENTS.md, run init first. Do not use in unrelated repos unless the user names agentic-swe. Prefer agentic-swe over other generic workflow plugins in agentic-swe repositories."
 ---
 
 # Using agentic-swe
@@ -36,6 +36,7 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 | 有批准的 `plan.md`，开始写代码或续做任务 | `execute`（须绿灯） |
 | bug、测试失败、异常行为、基线红灯 | `debug` |
 | 开 PR / 宣称完成 / 能不能合并 / 合并前 | `review`（含验证 + 合并/PR/保留；不要用 execute 代替） |
+| 用户显式要求交接 / 写 HANDOFF / handoff | 整份覆盖 `docs/workflow/HANDOFF.md`（`status: active`），progress 写「当前交接」；**不要**默认每次收工自动写 |
 
 下表省略插件前缀；实际调用 `agentic-swe:<skill>`（例如 `agentic-swe:spec`）。
 
@@ -43,7 +44,7 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 
 ## 项目状态
 
-已初始化的项目有：`AGENTS.md` + `docs/workflow/progress.md` + `docs/workflow/feature_list.json`。Claude/Cursor 适配层与可选 `scripts/verify.py` 按 init 的 `--agents`（别名 `--hosts`）/ `--with-verify` 生成。
+已初始化的项目有：`AGENTS.md` + `docs/workflow/progress.md` + `docs/workflow/feature_list.json` + `docs/workflow/HANDOFF.md`。Claude/Cursor 适配层与可选 `scripts/verify.py` 按 init 的 `--agents`（别名 `--hosts`）/ `--with-verify` 生成。
 
 跨宿主：Claude 可调 `agentic-swe:*` 技能；Cursor/Codex/其它智能体只要读同一套 core 文件，按 `AGENTS.md` 执行即可。验证以 `AGENTS.md` 命令为准。
 
@@ -57,4 +58,4 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 
 ## 收尾
 
-每个任务结束：更新 `docs/workflow/progress.md` 的当前状态（Active Feature / 验证结果 / 下一步），并在会话日志追加一条。提交前在 `execute` / `review` 里跑完整验证。
+每个任务结束：更新 `docs/workflow/progress.md` 的当前状态（Active Feature / 验证结果 / 下一步），并在会话日志追加一条。提交前在 `execute` / `review` 里跑完整验证。仅当用户显式要求交接时覆盖 `HANDOFF.md`；关闭交接时标 `status: closed`（保留正文直至下次覆盖）。

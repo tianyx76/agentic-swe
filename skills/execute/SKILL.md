@@ -36,7 +36,7 @@ description: "Use when an approved plan.md exists and implementation should star
 4. 跑任务里的验证命令；读完整输出。
 5. 提交（Conventional Commits，一个任务一个提交）。
 6. 勾选 `plan.md` 的复选框。
-7. 更新 `progress.md` 的 Active Feature、「验证结果」、下一步；会话结束时追加日志。
+7. 更新 `progress.md` 的 Active Feature、「验证结果」、下一步；会话结束时追加日志。仅当用户显式要求交接时覆盖 `docs/workflow/HANDOFF.md`（不要默认每次收工写 HANDOFF）。
 
 ## TDD 铁律
 

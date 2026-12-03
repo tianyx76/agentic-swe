@@ -9,7 +9,7 @@ python -I <本 skill 目录>/scripts/init.py --target <项目路径> [--apply] [
 模板目录：`skills/init/templates/{core,claude,cursor,verify,global}/`。
 
 ```
-core/（始终）→ AGENTS.md、progress.md、feature_list.json
+core/（始终）→ AGENTS.md、progress.md、feature_list.json、HANDOFF.md
 claude/（--agents claude）→ CLAUDE.md、.claude/settings.json
 cursor/（--agents cursor）→ .cursor/rules/...
 verify/（--with-verify）→ scripts/verify.py
@@ -37,6 +37,7 @@ global/（--global）→ ~/.claude 层
 - hook 命令使用 `python -I -S`：隔离环境变量并跳过 `site`。
 - 默认只打印计划；确认后加 `--apply` 才写。
 - Codex / 其它读 AGENTS 的宿主：只要核心文件契约，不需要 Claude 插件 API。
+- 若仍有旧 `session-handoff.md`：迁移内容到 `docs/workflow/HANDOFF.md` 后删除旧文件（见 init skill「合并已有内容」）。
 
 ## 迁移旧版（只有 CLAUDE.md）
 

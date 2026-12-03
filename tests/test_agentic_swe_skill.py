@@ -290,6 +290,7 @@ def test_init_apply_writes_core_only_by_default(tmp_path):
     assert (tmp_path / "AGENTS.md").exists()
     assert (tmp_path / "docs" / "workflow" / "progress.md").exists()
     assert (tmp_path / "docs" / "workflow" / "feature_list.json").exists()
+    assert (tmp_path / "docs" / "workflow" / "HANDOFF.md").exists()
     assert not (tmp_path / "CLAUDE.md").exists()
     assert not (tmp_path / ".cursor").exists()
     assert not (tmp_path / ".claude").exists()
@@ -302,6 +303,7 @@ def test_init_apply_writes_core_only_by_default(tmp_path):
     assert features["features"] and "status" in features["features"][0]
     assert "feature_list.json" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "只许修到绿" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+    assert "HANDOFF.md" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
 
 
 def test_init_python_full_adapters(tmp_path):
@@ -459,9 +461,12 @@ def test_init_creates_progress_and_protocol(tmp_path):
     assert "Active Feature" in progress
     assert "下次启动" in progress
     assert "进度与会话交接" in progress
+    assert "当前交接" in progress
+    assert (tmp_path / "docs" / "workflow" / "HANDOFF.md").exists()
     assert not (tmp_path / "docs" / "workflow" / "session-handoff.md").exists()
     agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "## 启动" in agents and "## 收尾" in agents
+    assert "显式" in agents
 
 
 def test_skills_mention_feature_list():

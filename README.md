@@ -9,7 +9,7 @@
 
 ## 范围（做什么 / 不做什么）
 
-**做：** 项目脚手架（`AGENTS.md`、`progress.md`、`feature_list.json`、可选 Claude/Cursor/verify）+ 工作流技能（spec → plan → execute → review，异常 debug）。
+**做：** 项目脚手架（`AGENTS.md`、`progress.md`、`feature_list.json`、`HANDOFF.md`、可选 Claude/Cursor/verify）+ 工作流技能（spec → plan → execute → review，异常 debug）。
 
 **不做：** 模型 tool-loop / 运行时、记忆或 RAG 系统、多 agent 调度引擎、观察压缩、替代宿主沙箱与权限弹窗。
 
@@ -79,6 +79,7 @@ core/（始终）
   AGENTS.md
   docs/workflow/progress.md
   docs/workflow/feature_list.json
+  docs/workflow/HANDOFF.md
 
 claude/（--agents claude）
   CLAUDE.md + .claude/settings.json
@@ -95,7 +96,7 @@ verify/（--with-verify，可选增强）
 
 默认 `--agents agents`（只核心）。验证命令写入 `AGENTS.md`；需要脚本门禁时再加 `--with-verify`（非必需）。开 PR / 宣称完成走 `review`。
 
-`feature_list.json` 管功能状态与证据；`plan.md` 管当前功能的实施步骤；同时只允许一个 `active_id`。`evidence` 为 `[{cmd, result, date}, ...]`；验证红灯时只许修到绿，禁止开新功能。
+`feature_list.json` 管功能状态与证据；`plan.md` 管当前功能的实施步骤；同时只允许一个 `active_id`。`evidence` 为 `[{cmd, result, date}, ...]`；验证红灯时只许修到绿，禁止开新功能。`HANDOFF.md` 仅在用户**显式**要求交接时整份覆盖（换智能体 / 新会话接力）；默认收工只更新 `progress.md`。
 
 可选增强示例（有 `--with-verify` 时）：
 
@@ -111,6 +112,7 @@ python -I scripts/verify.py
 3. 硬规则进 hook（仅 Claude 且 `--with-verify`），偏好进记忆文件等。
 4. 按问题规模执行：L1 直接做，L2 先 spec，L3 再加 ADR/审计/回滚。
 5. 同一变更交付面：实现 + 测试 + 注释/文档 + 受影响配套；只改实现源文件不算完成。
+6. 会话交接须用户显式触发；不要默认每次收工写 `HANDOFF.md`。
 
 ## 插件清单（三宿主）
 

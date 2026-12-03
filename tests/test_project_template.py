@@ -14,6 +14,7 @@ def test_layered_template_layout():
         "core/.gitignore",
         "core/docs/workflow/progress.md",
         "core/docs/workflow/feature_list.json",
+        "core/docs/workflow/HANDOFF.md",
         "claude/CLAUDE.md",
         "claude/.claude/settings.json",
         "cursor/.cursor/rules/agentic-swe.mdc",
@@ -92,6 +93,7 @@ def test_progress_is_structured():
         "会话日志",
         "当前状态",
         "Active Feature",
+        "当前交接",
         "关键决策",
         "本会话改动的文件",
         "验证结果",
@@ -102,6 +104,16 @@ def test_progress_is_structured():
     assert "压缩指令" not in text
     agents = (CORE / "AGENTS.md").read_text(encoding="utf-8")
     assert "上下文压缩" in agents
+
+
+def test_handoff_template_fields():
+    text = (CORE / "docs" / "workflow" / "HANDOFF.md").read_text(encoding="utf-8")
+    assert "status:" in text
+    assert "下一步" in text
+    assert "From" in text
+    assert "材料指针" in text
+    assert "显式" in text
+    assert "closed" in text
 
 
 def test_cursor_rule_points_to_agents():

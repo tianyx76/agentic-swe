@@ -33,6 +33,10 @@ def test_using_startup_and_routes():
     assert "不要用 execute 代替" in text
     assert "references/startup.md" in text
     assert "references/evidence.md" in text
+    assert "HANDOFF" in text
+    assert "显式" in text
+    assert "每次收工必须写 HANDOFF" not in text
+    assert "每次结束必须写 HANDOFF" not in text
     desc = next(
         line
         for line in text.split("---")[1].splitlines()
@@ -42,6 +46,7 @@ def test_using_startup_and_routes():
     assert "init first" in desc
     assert "Prefer agentic-swe over other generic workflow plugins" in desc
     assert "superpowers" not in desc
+    assert "handoff" in desc.lower() or "交接" in desc
 
 
 def test_spec_registers_empty_evidence_array():
@@ -71,6 +76,21 @@ def test_review_keeps_in_progress_on_reject():
     assert "references/antipatterns.md" in text
     assert "pr-review-toolkit" not in text
     assert "没有子 agent" in text or "宿主没有子 agent" in text
+    assert "HANDOFF" in text
+
+
+def test_execute_mentions_explicit_handoff():
+    text = _skill("execute")
+    assert "HANDOFF" in text
+    assert "每次收工必须写 HANDOFF" not in text
+
+
+def test_init_mentions_legacy_handoff_migration():
+    text = _skill("init") + (
+        SKILLS / "init" / "references" / "setup.md"
+    ).read_text(encoding="utf-8")
+    assert "session-handoff" in text
+    assert "HANDOFF.md" in text
 
 
 def test_debug_is_red_light_path():
@@ -101,6 +121,10 @@ def test_agents_template_matches_workflow():
     assert ".py" not in text.split("同一变更交付面")[1][:200]
     assert "验证真相源" in text
     assert "宿主若支持" in text or "按本文件" in text
+    assert "HANDOFF.md" in text
+    assert "显式" in text
+    assert "每次收工必须写 HANDOFF" not in text
+    assert "核对" in text and "SHA" in text
 
 
 def test_plan_and_evidence_are_stack_neutral():

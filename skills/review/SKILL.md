@@ -32,6 +32,7 @@ description: "Use when a task or branch is implemented and before merge, opening
 
 - **优先**：子 agent 或新会话评审；不要让实现者自批。
 - 宿主没有子 agent：让用户开新会话粘贴 diff / 评审表，或由另一模型/同事按同一四轮清单审；实现者只整理材料，不写「可以合并」结论。
+- **用户要求交接时**：整份覆盖 `docs/workflow/HANDOFF.md`（目的=仅评审，写清期望产出与材料指针），progress「当前交接」标 active；未要求则不要写 HANDOFF。
 - 若已安装专门的 PR 评审工具/命令，可跑一遍并把 Critical/Important 并入本表；没有则跳过。
 
 ### 3. 分级

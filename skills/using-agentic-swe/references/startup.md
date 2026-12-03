@@ -10,5 +10,7 @@
 | 开 PR / 做完了吗 / 能不能合并 | `review` | 实现者自批后标 `done` |
 | 无 `AGENTS.md` | `init` | 直接改业务代码 |
 | 外等 / 冲突暂停 | 可标 `blocked`，保证至多一个 `in-progress` | 并行开第二个活功能 |
+| 用户显式要求交接 | 覆盖 `HANDOFF.md` + progress「当前交接」 | 默认收工自动写 HANDOFF |
+| progress 交接为 active | 先读 `HANDOFF.md` 并核对 SHA | 忽略交接直接改范围外文件 |
 
 收工时 `progress.md` 必须能回答：`active_id`、验证绿/红、下一步一句。

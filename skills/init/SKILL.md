@@ -14,7 +14,7 @@ allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" *)
 
 | 状态 | 判定 | 动作 |
 |---|---|---|
-| 已初始化 | 有 `AGENTS.md` + `docs/workflow/progress.md` + `docs/workflow/feature_list.json` | 进入合并/修复；按需补宿主适配层 |
+| 已初始化 | 有 `AGENTS.md` + `docs/workflow/progress.md` + `docs/workflow/feature_list.json`（宜有 `HANDOFF.md`） | 进入合并/修复；按需补宿主适配层 |
 | 旧版单宿主 | 只有 `CLAUDE.md` | 先补缺失，再合并 |
 | 未初始化 | 没有 `AGENTS.md` | 先问用户选哪些宿主适配层，再生成 |
 
@@ -35,7 +35,7 @@ python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" --target <项目> --apply --agen
 
 **分层生成**：
 
-- 中性核心（始终）：`AGENTS.md`、`docs/workflow/progress.md`、`docs/workflow/feature_list.json`
+- 中性核心（始终）：`AGENTS.md`、`docs/workflow/progress.md`、`docs/workflow/feature_list.json`、`docs/workflow/HANDOFF.md`
 - `--agents claude`：`CLAUDE.md` + `.claude/settings.json`
 - `--agents cursor`：`.cursor/rules/agentic-swe.mdc`
 - `--agents agents` / `codex`：只要核心；`all` = claude+cursor
@@ -55,7 +55,7 @@ python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" --target <项目> --apply --agen
 2. 项目事实、命令、约定、陷阱、决策放进 `AGENTS.md`；Claude 专属留在 `CLAUDE.md`，首行保持 `@AGENTS.md`。
 3. 保留模板结构，吸收旧内容，去重、不丢条目。放错位置的内容搬到规范路径，原文件留一行指针。
 4. 重写前确认 git 工作区干净；不生成 `.bak`。合并后说明哪些内容放在哪里。
-5. 旧 `session-handoff.md` 的内容并入 `progress.md` 的会话日志，然后删除旧文件。
+5. 旧 `docs/workflow/session-handoff.md`（或根目录同名）：把仍有效的任务接力内容迁入 `docs/workflow/HANDOFF.md`（整份覆盖，`status` 按是否仍活跃），progress「当前交接」对齐；然后删除旧文件。历史流水仍进 `progress.md` 会话日志。
 6. **升级 `evidence`**：若旧 `feature_list` 里 `evidence` 仍是字符串，改为数组（未完成用 `[]`；已完成拆成 `[{cmd, result, date}]`），再跑 `scripts/check_feature_list.py`（若有）。
 
 ## 4. 生成后

@@ -21,12 +21,15 @@
 3. 跑「完整验证」（优先本文件命令；若已配置可选 verify 脚本亦可）
 4. **若失败：只许修到绿**——禁止推进/切换 `docs/workflow/feature_list.json` 的 `active_id`，禁止开新功能
 5. 读 `docs/workflow/progress.md` 与 `docs/workflow/feature_list.json`
-6. 需要时读项目文档（README / docs）；`git log --oneline -5`
+6. 若 progress「当前交接」为 **active**：读 `docs/workflow/HANDOFF.md` → 核对分支/SHA → 复现一条验证 → 用自己的话复述「下一步」→ 再改
+7. 需要时读项目文档（README / docs）；`git log --oneline -5`
 
 ## 工作规则
 
 - **功能真相源**：`docs/workflow/feature_list.json`（做什么、状态、证据）
 - **实施步骤**：当前功能的 `plan.md`（怎么做）；二者勿混用
+- **进度板**：`docs/workflow/progress.md`（项目状态 + 只追加会话日志）
+- **任务接力**：`docs/workflow/HANDOFF.md`（一次中断任务的快照；**仅用户显式要求交接时整份覆盖**；默认收工只更新 progress，不自动写 HANDOFF）
 - **一次一个**：同时只允许一个 `active_id` / `in-progress`
 - **验证后才能称完成**：按上面命令实跑并留下输出
 - **同一变更交付面**：行为变了，须在同一轮改齐实现、测试、注释、文档，以及受影响的配置 / CI / 模板 / 示例 / 评测；禁止只改实现源文件留下漂移（与语言无关）
@@ -55,10 +58,11 @@
 
 ## 收尾
 
-1. 更新 `progress.md`（Active Feature、「验证结果」、下一步；追加会话日志）
+1. 更新 `progress.md`（Active Feature、「验证结果」、下一步、当前交接指针；追加会话日志）
 2. 同步 `feature_list.json`（status / evidence）
 3. **`active_id`**：仅当功能已 `done`、或用户明确换功能时清空/切换；评审未过或仍在做 → **保持** `in-progress` 与当前 `active_id`
-4. 记录未解决阻塞；提交到安全状态
+4. **交接（显式）**：仅当用户要求写 HANDOFF 时，整份覆盖 `docs/workflow/HANDOFF.md`（`status: active`），并在 progress 写上「当前交接」；关闭时标 `status: closed`（保留正文直至下次覆盖）。禁止把密钥写入 HANDOFF
+5. 记录未解决阻塞；提交到安全状态
 
 ## 工作流
 
