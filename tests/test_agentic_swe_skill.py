@@ -96,8 +96,10 @@ def test_descriptions_are_scoped():
     init = (SKILL / "skills" / "init" / "SKILL.md").read_text(encoding="utf-8")
     assert "forget context" in init or "harness" in init.lower()
     assert "claim done" in init or "verification" in init
-    using = (SKILL / "skills" / "using-agentic-swe" / "SKILL.md").read_text(
-        encoding="utf-8"
+    using = " ".join(
+        (SKILL / "skills" / "using-agentic-swe" / "SKILL.md")
+        .read_text(encoding="utf-8")
+        .split()
     )
     assert "Prefer agentic-swe over other generic workflow plugins" in using
     assert "superpowers" not in using
