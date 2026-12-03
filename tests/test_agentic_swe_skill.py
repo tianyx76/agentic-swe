@@ -98,7 +98,8 @@ def test_descriptions_are_scoped():
         )
         assert "Scope: agentic-swe repositories only." in desc, name
     init = (SKILL / "skills" / "init" / "SKILL.md").read_text(encoding="utf-8")
-    assert "no agentic-swe workflow" in init
+    assert "forget context" in init or "harness" in init.lower()
+    assert "claim done" in init or "verification" in init
     using = (SKILL / "skills" / "using-agentic-swe" / "SKILL.md").read_text(
         encoding="utf-8"
     )
@@ -162,7 +163,8 @@ def test_skill_scripts_use_skill_dir():
         'allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" *)'
         in text
     )
-    assert "禁止" in text and "--apply" in text
+    assert "--apply" in text and "验收" in text
+    assert "核心模型" in text or "Core Model" in text or "子系统" in text
     assert "python -I" in text and "PYTHONPATH" in text
 
 
@@ -242,6 +244,9 @@ def test_scripts_layout_single_check_init():
     assert py_files == ["check_init.py"]
     text = (scripts / "check_init.py").read_text(encoding="utf-8")
     assert "--list" in text and "--stack" in text and "--apply" in text
+    skill = (SKILL / "skills" / "init" / "SKILL.md").read_text(encoding="utf-8")
+    assert "从对应 `scaffold/<层>`" not in skill
+    assert "子系统" in skill and "--apply" in skill
 
 
 def test_metadata_has_no_template_placeholders():

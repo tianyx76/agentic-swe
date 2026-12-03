@@ -67,13 +67,13 @@ claude plugin uninstall agentic-swe
 ## 第一次初始化
 
 ```bash
-/agentic-swe:init   # 智能体问清选项 → 从 scaffold 落盘 → check_init.py 验收
-# 计划 / 验收：
+/agentic-swe:init
 # python -I <skill>/scripts/check_init.py --target <项目> --list --agents agents
-# python -I <skill>/scripts/check_init.py --target <项目> --agents agents
+# python -I <skill>/scripts/check_init.py --target <项目> --apply --agents agents
+# python -I <skill>/scripts/check_init.py --target <项目> --agents agents   # 验收
 ```
 
-智能体落盘；唯一脚本 `check_init.py`（`--list` / `--stack` / 验收；`--apply` 仅紧急）。
+智能体问清选项；唯一脚本 `check_init.py` 负责计划 / 创建 / 验收（对齐 harness 式 create+validate）。
 
 分层生成（脚手架在插件根 `scaffold/{core,claude,cursor,verify,global}/`；skill 目录保持浅层）：
 

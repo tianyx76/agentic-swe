@@ -1,7 +1,7 @@
-"""agentic-swe init 唯一脚本：计划 / 占位符 / 验收（+ 紧急机械落盘）。
+"""agentic-swe init 唯一脚本：计划 / 占位符 / 创建 / 验收。
 
-日常：智能体从 scaffold/ 落盘，再用本脚本 --list / --stack / 验收。
-`--apply` 仅供 pytest / 紧急；日常不要用。
+日常：`--list` / `--stack` → 用户确认 → `--apply` 只建缺失 → 无旗标验收。
+脚手架在插件根 `scaffold/`。
 """
 
 from __future__ import annotations
@@ -675,7 +675,7 @@ def main(argv: list[str] | None = None) -> int:
             reconfigure(encoding="utf-8")
 
     parser = argparse.ArgumentParser(
-        description="agentic-swe init：--list / --stack / 验收；--apply 仅紧急"
+        description="agentic-swe init：--list / --stack / --apply / 验收"
     )
     parser.add_argument("--target", default=".", help="项目目录（默认当前目录）")
     parser.add_argument("--global", dest="global_install", action="store_true")
@@ -684,9 +684,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--apply",
         action="store_true",
-        help="紧急机械落盘（日常禁止；默认 dry-run 计划）",
+        help="创建：只写入缺失文件（不覆盖）",
     )
-    parser.add_argument("--dry-run", action="store_true", help="与 --apply 联用时强制只计划")
+    parser.add_argument("--dry-run", action="store_true", help="只打印计划（可与 --apply 互斥）")
     parser.add_argument("--agents", "--hosts", dest="agents", default="agents")
     parser.add_argument("--trust-venv", action="store_true")
     parser.add_argument("--with-gitignore", action="store_true")

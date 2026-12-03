@@ -1,74 +1,51 @@
-# 安装（init）
+# Init 细节（按需读）
 
-智能体按 `SKILL.md` 从脚手架落盘；唯一脚本 `check_init.py` 负责计划 / 占位符 / 验收。
+主流程见 `SKILL.md`。本页只记旗标、分层与迁移。
 
-## 脚手架与检查
+## 命令
 
 ```bash
-# 计划（给用户确认）
-python -I <本 skill 目录>/scripts/check_init.py --target <项目> --list --agents <选择> [--with-verify] [--with-gitignore]
-# 占位符建议（JSON）
-python -I <本 skill 目录>/scripts/check_init.py --target <项目> --stack [--with-verify]
-
-# 验收（落盘后必须绿灯）
-python -I <本 skill 目录>/scripts/check_init.py --target <项目> --agents <选择> [--with-verify] [--with-gitignore]
+# 计划
+python -I <skill>/scripts/check_init.py --target <项目> --list --agents <选择> [--with-verify] [--with-gitignore]
+# 占位符 JSON
+python -I <skill>/scripts/check_init.py --target <项目> --stack [--with-verify]
+# 创建（只建缺失）
+python -I <skill>/scripts/check_init.py --target <项目> --apply --agents <选择> [--with-verify] [--with-gitignore] [--trust-venv]
+# 验收（必须 OK）
+python -I <skill>/scripts/check_init.py --target <项目> --agents <选择> [--with-verify] [--with-gitignore]
 ```
 
-`--apply` 仅 pytest / 紧急机械落盘；日常不要用。
+唯一脚本：`check_init.py`。脚手架：插件根 `scaffold/{core,claude,cursor,verify,global}/`。
 
-脚手架（插件根，非 skill 内）：`scaffold/{core,claude,cursor,verify,global}/`。
+## 分层
 
 ```
 core/（始终）→ AGENTS.md、progress.md、feature_list.json、HANDOFF.md
 claude/（--agents claude）→ CLAUDE.md、.claude/settings.json
 cursor/（--agents cursor）→ .cursor/rules/...
-verify/（--with-verify）→ scripts/verify.py
+verify/（--with-verify）→ scripts/verify.py + check_feature_list.py
 global/（--global）→ ~/.claude 层
 可选 --with-gitignore → .gitignore
 ```
 
-行为约定：
+- `--agents` / `--hosts`：宿主**适配文件**，不是 frontmatter `agent:`。
+- 默认只要核心（`agents`/`codex`）；`all` = claude+cursor。
+- 只有 `claude`+`--with-verify` 才接 Stop hook；已有不一致的 `verify.py` 不接 hook。
+- Python + verify + 已有 `.venv`：默认不接 hook，确认后加 `--trust-venv`。
+- 验证真相源是 `AGENTS.md` 命令；`verify.py` 可选增强。
+- 栈探测写入占位符：Python(uv)/Node/Go/Rust/Java/PHP/Ruby/.NET，否则 generic（须去掉 `{{…}}`）。
 
-- 检测技术栈（写入 `AGENTS.md` 命令，不预置栈专属文件）：
-  - Python（含 uv）/ Node（按 lockfile：npm/pnpm/yarn/bun）/ Go / Rust
-  - Java（`pom.xml` → Maven；`build.gradle(.kts)` → Gradle）
-  - PHP Composer / Ruby Bundler / .NET（`*.csproj` / `*.sln`）
-  - 否则 `generic`（命令可空，但必须去掉 `{{…}}` 占位符）
-- 填充 `AGENTS.md`：`{{PROJECT_NAME}}`、`{{INSTALL_CMD}}`、`{{TEST_CMD}}`、`{{LINT_CMD}}`、`{{TYPECHECK_CMD}}`、`{{VERIFY_CMD}}`、`{{DATE}}`。
-- **验证真相源始终是 `AGENTS.md` 命令**；`--with-verify` 脚本只是可选增强。
-- `--agents`（别名 `--hosts`）选宿主适配层，不是 Claude 的 `agent:` frontmatter。
-- 默认只要核心；先问用户再选层。
-- 只有 `claude` 才生成 `.claude/`；只有同时 `claude` + `--with-verify` 才接 Stop hook。
-- 只新建缺失文件；已存在一律保留。
-- 没有 `.gitignore` 时先问用户；确认后再生成。
-- 已有 `scripts/verify.py` 且与模板不一致时，不把 hook 指向它。
-- Python + verify + 已存在 `.venv`：默认不接 hook；确认可信后再接。
-- Codex / 其它读 AGENTS 的宿主：只要核心文件契约。
+## 迁移
 
-## 迁移旧版（只有 CLAUDE.md）
+- 仅有旧 `CLAUDE.md`：`--apply --agents claude` 补核心，再合并内容，首行 `@AGENTS.md`。
+- 旧 `session-handoff.md` → `docs/workflow/HANDOFF.md` 后删旧文件。
+- `evidence` 字符串 → 数组；`intent.md` → `spec.md`，字段 `intent` → `spec`。
+- 不写 `.bak`；回滚用 git。
 
-- 补齐缺失核心文件后，把旧内容并入 `AGENTS.md`，再把 `CLAUDE.md` 改成 `@AGENTS.md` 导入层。
-- 不生成 `.bak`；回滚靠 git。
-- 合并后再跑 `check_init.py`。
+## 全局
 
-## 全局级
+`--global --list` / `--apply` / 验收。写入缺失的 `CLAUDE.md`、`rules/*`、`lessons.md`。不改 settings。
 
-```bash
-python -I <本 skill 目录>/scripts/check_init.py --global --list
-# 智能体写入缺失文件后：
-python -I <本 skill 目录>/scripts/check_init.py --global
-```
+## 之后
 
-写入（若不存在）：`CLAUDE.md`、`rules/{python,git,testing}.md`、`lessons.md`。  
-**不修改** `~/.claude/settings.json`。
-
-## 初始化之后
-
-1. 填 `AGENTS.md` 的命令 / 约定 / 陷阱 / 决策。
-2. 按栈安装依赖。
-3. 跑轻量基线；完整验证命令须可日常跑。
-4. 若无 git：`git init` + 基线提交。
-
-## 幂等
-
-重复 init：只补缺失；检查脚本对已完整布局应仍为 OK。
+填 `AGENTS.md` 约定；装依赖；跑轻量基线；无 git 则 `git init`。重复 `--apply` 幂等（只补缺失）。
