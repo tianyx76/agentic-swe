@@ -1,14 +1,16 @@
 """验收 agentic-swe init 结果（智能体落盘后的检查门禁）。
 
 用法：
+  python -I check_init.py --target <项目> --list --agents <选择> [--with-verify] [--with-gitignore]
+  python -I check_init.py --target <项目> --stack [--with-verify]
   python -I check_init.py --target <项目> --agents <选择> [--with-verify] [--with-gitignore]
-  python -I check_init.py --target <项目> --list --agents <选择> ...
   python -I check_init.py --global [--list]
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -17,7 +19,7 @@ _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
-scaffold = __import__("init")
+import scaffold_lib as lib
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -32,7 +34,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--list",
         action="store_true",
-        help="只打印应存在的相对路径，不验收",
+        help="打印应存在路径及脚手架层（不验收）",
+    )
+    parser.add_argument(
+        "--stack",
+        action="store_true",
+        help="打印探测到的栈与 AGENTS 占位符建议值（JSON，不验收）",
     )
     parser.add_argument(
         "--agents",
@@ -47,12 +54,17 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.global_install:
         config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or (Path.home() / ".claude"))
-        paths = scaffold.expected_global_relpaths()
+        paths = lib.expected_global_relpaths()
         if args.list:
+            print(f"# scaffold={lib.SCAFFOLD.as_posix()}")
+            print("# layer=global")
             for rel in paths:
-                print(rel)
+                print(f"{rel}\tglobal")
             return 0
-        errors = scaffold.check_global(config)
+        if args.stack:
+            print(json.dumps({"config": str(config), "stack": "global"}, ensure_ascii=False))
+            return 0
+        errors = lib.check_global(config)
         if errors:
             print(f"[check_init] FAIL ({config})", file=sys.stderr)
             for err in errors:
@@ -61,19 +73,25 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[check_init] OK ({config}) {len(paths)} files")
         return 0
 
-    agents = scaffold.parse_agents(args.agents)
     target = Path(args.target).resolve()
-    paths = scaffold.expected_project_relpaths(
+    if args.stack:
+        values = lib.placeholder_values(target, with_verify=args.with_verify)
+        print(json.dumps(values, ensure_ascii=False, indent=2))
+        return 0
+
+    agents = lib.parse_agents(args.agents)
+    entries = lib.plan_entries(
         agents,
         with_verify=args.with_verify,
         with_gitignore=args.with_gitignore,
     )
     if args.list:
-        for rel in paths:
-            print(rel)
+        print(f"# scaffold={lib.SCAFFOLD.as_posix()}")
+        for rel, layer in entries:
+            print(f"{rel}\t{layer}")
         return 0
 
-    errors = scaffold.check_project(
+    errors = lib.check_project(
         target,
         agents,
         with_verify=args.with_verify,
@@ -84,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
-    print(f"[check_init] OK ({target}) {len(paths)} files")
+    print(f"[check_init] OK ({target}) {len(entries)} files")
     return 0
 
 

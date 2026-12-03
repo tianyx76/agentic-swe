@@ -32,20 +32,21 @@ allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" *)
 
 `--agents` / `--hosts` 选的是**生成哪些宿主适配文件**，不是 Claude frontmatter 的 `agent:`，也不是子代理。
 
-### 2.1 列出将创建的文件（检查脚本 --list）
+### 2.1 列出将创建的文件 + 占位符建议
 
 ```bash
 python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" --target <项目> --list --agents <选择> [--with-verify] [--with-gitignore]
+python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" --target <项目> --stack [--with-verify]
 ```
 
-把清单给用户确认。未确认前不要写盘。
+`--list` 输出 `相对路径<TAB>层名`（并打印 `scaffold=` 根路径）。`--stack` 输出 JSON 占位符建议。把清单给用户确认；未确认前不要写盘。
 
 ### 2.2 你落盘（禁止调用 init.py 做日常初始化）
 
 对清单中**尚不存在**的路径：
 
-1. 从对应 `scaffold/` 层读模板（core 始终；claude/cursor/verify 按选项）。
-2. 替换 `AGENTS.md` 占位符：`{{PROJECT_NAME}}`、`{{DATE}}`、`{{INSTALL_CMD}}`、`{{TEST_CMD}}`、`{{LINT_CMD}}`、`{{TYPECHECK_CMD}}`、`{{VERIFY_CMD}}`（按项目栈探测命令；generic 可留空但须去掉 `{{…}}`）。
+1. 从对应 `scaffold/<层>/` 读模板（路径 = scaffold 根 + 层 + 相对路径）。
+2. 用 `--stack` 的值替换 `AGENTS.md` 占位符（generic 命令可空，但须去掉所有 `{{…}}`）。
 3. 写入目标路径。已存在 → **跳过**。
 4. `--agents claude` 且无 `--with-verify`：写入的 `.claude/settings.json` **不要**含 Stop hook（可只留 permissions）。
 5. 已有 `scripts/verify.py` 与模板不一致时：不要把 hook 指过去。

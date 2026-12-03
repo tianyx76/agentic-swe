@@ -200,6 +200,48 @@ def test_check_init_fails_when_missing(tmp_path):
     assert "missing:" in r.stderr
 
 
+def test_check_init_list_and_stack(tmp_path):
+    check = SKILL / "skills" / "init" / "scripts" / "check_init.py"
+    listed = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(check),
+            "--target",
+            str(tmp_path),
+            "--list",
+            "--agents",
+            "claude",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert listed.returncode == 0
+    assert "scaffold=" in listed.stdout
+    assert "AGENTS.md\tcore" in listed.stdout
+    assert "CLAUDE.md\tclaude" in listed.stdout
+    stacked = subprocess.run(
+        [sys.executable, "-I", str(check), "--target", str(tmp_path), "--stack"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert stacked.returncode == 0
+    data = json.loads(stacked.stdout)
+    assert "PROJECT_NAME" in data and "STACK" in data
+
+
+def test_scripts_layout_has_lib_and_check():
+    scripts = SKILL / "skills" / "init" / "scripts"
+    assert (scripts / "check_init.py").is_file()
+    assert (scripts / "scaffold_lib.py").is_file()
+    assert (scripts / "init.py").is_file()
+    assert "紧急" in (scripts / "init.py").read_text(encoding="utf-8")
+
+
 def test_metadata_has_no_template_placeholders():
     for rel in [
         ".claude-plugin/plugin.json",
@@ -487,7 +529,8 @@ def test_init_is_idempotent_and_preserves_progress(tmp_path):
 
 
 def test_copy_tree_skips_cache_artifacts(tmp_path):
-    _spec = importlib.util.spec_from_file_location("init_mod", INIT)
+    lib_path = SKILL / "skills" / "init" / "scripts" / "scaffold_lib.py"
+    _spec = importlib.util.spec_from_file_location("scaffold_lib_mod", lib_path)
     assert _spec is not None and _spec.loader is not None
     mod = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(mod)

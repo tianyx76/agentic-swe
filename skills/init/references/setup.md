@@ -7,10 +7,14 @@
 ```bash
 # 计划（给用户确认）
 python -I <本 skill 目录>/scripts/check_init.py --target <项目> --list --agents <选择> [--with-verify] [--with-gitignore]
+# 占位符建议（JSON）
+python -I <本 skill 目录>/scripts/check_init.py --target <项目> --stack [--with-verify]
 
 # 验收（落盘后必须绿灯）
 python -I <本 skill 目录>/scripts/check_init.py --target <项目> --agents <选择> [--with-verify] [--with-gitignore]
 ```
+
+脚本分工：`check_init.py`（门禁）+ `scaffold_lib.py`（契约库）+ `init.py`（仅测试/紧急机械落盘）。
 
 脚手架（插件根，非 skill 内）：`scaffold/{core,claude,cursor,verify,global}/`。
 
