@@ -115,6 +115,12 @@ def test_spec_has_interview_fallback_and_max_plus_one():
     assert "max+1" in text
 
 
+def test_agents_lane_by_consequence_not_file_count():
+    text = (CORE / "AGENTS.md").read_text(encoding="utf-8")
+    assert "不以文件数量为准" in text
+    assert "可逆性" in text and "爆炸半径" in text and "验证强度" in text
+
+
 def test_agents_template_matches_workflow():
     text = (CORE / "AGENTS.md").read_text(encoding="utf-8")
     assert "只许修到绿" in text

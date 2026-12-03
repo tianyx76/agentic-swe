@@ -30,7 +30,7 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 | 情境 | skill |
 |---|---|
 | 新项目、没有工作流、旧 CLAUDE.md 要迁移 | `init` |
-| L1：单文件、低风险、用户确认可直做 | 直接改 + 按 `AGENTS.md` 验证（可不进 feature_list；不跑 spec/plan） |
+| L1：易反转、爆炸半径小、验证明确，且用户确认可直做（不看文件数） | 直接改 + 按 `AGENTS.md` 验证（可不进 feature_list；不跑 spec/plan） |
 | 要加功能/改行为，跨文件或有验收标准 | `spec`（须绿灯） |
 | `spec.md` 已批准 | `plan`（须绿灯） |
 | 有批准的 `plan.md`，开始写代码或续做任务 | `execute`（须绿灯） |
