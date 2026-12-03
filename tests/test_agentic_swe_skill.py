@@ -202,6 +202,31 @@ def test_check_init_fails_when_missing(tmp_path):
     assert "missing:" in r.stderr
 
 
+def test_python_stack_omits_missing_devtools(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        "[project]\nname='toy'\nversion='0.1.0'\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "uv.lock").write_text("", encoding="utf-8")
+    assert run_init(tmp_path).returncode == 0
+    agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+    assert "uv run pytest -q" in agents
+    assert "ruff" not in agents
+    assert "pyright" not in agents
+    assert "- 完整验证：uv run pytest -q" in agents
+
+
+def test_python_stack_includes_ruff_when_configured(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        "[project]\nname='toy'\ndependencies=['ruff>=0.6']\n\n[tool.ruff]\nline-length=100\n",
+        encoding="utf-8",
+    )
+    assert run_init(tmp_path).returncode == 0
+    agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+    assert "python -m ruff check ." in agents
+    assert "pyright" not in agents
+
+
 def test_check_init_list_and_stack(tmp_path):
     check = SKILL / "skills" / "init" / "scripts" / "check_init.py"
     listed = subprocess.run(
@@ -418,7 +443,8 @@ def test_init_python_full_adapters(tmp_path):
     assert not (tmp_path / ".gitignore").exists()
     agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "python -m pytest" in agents
-    assert "python -m pyright" in agents
+    assert "python -m pyright" not in agents  # 未声明 pyright 则不写
+    assert "python -m ruff" not in agents
     assert "python -I scripts/verify.py" in agents
     assert (tmp_path / "CLAUDE.md").read_text(encoding="utf-8").startswith("@AGENTS.md")
     progress = (tmp_path / "docs" / "workflow" / "progress.md").read_text(encoding="utf-8")

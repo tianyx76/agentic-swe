@@ -34,6 +34,7 @@ global/（--global）→ ~/.claude 层
 - Python + verify + 已有 `.venv`：默认不接 hook，确认后加 `--trust-venv`。
 - 验证真相源是 `AGENTS.md` 命令；`verify.py` 可选增强。
 - 栈探测写入占位符：Python(uv)/Node/Go/Rust/Java/PHP/Ruby/.NET，否则 generic（须去掉 `{{…}}`）。
+- Python：仅当项目声明/配置了 ruff、pyright（或 basedpyright）时才写入对应命令；否则留空。`VERIFY_CMD` 优先等于已有测试命令（有 `--with-verify` 则用 `scripts/verify.py`）。
 
 ## 迁移
 

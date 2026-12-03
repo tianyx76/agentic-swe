@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -26,6 +27,48 @@ HOOK_TARGETS = {"verify.py": "scripts/verify.py"}
 IGNORED_DIRS = {"__pycache__", ".pytest_cache"}
 
 
+def _read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def re_search_dep(text: str, name: str) -> bool:
+    """在清单文本里找依赖包名。"""
+    return (
+        re.search(
+            rf"(?i)(^|[\s\"'\[\],=]){re.escape(name)}([\s\"'\[\],=<>=~!0-9]|$)",
+            text,
+        )
+        is not None
+    )
+
+
+def python_has_ruff(target: Path) -> bool:
+    """项目是否声明/配置了 ruff（未声明则不写入不可跑的命令）。"""
+    if (target / "ruff.toml").exists() or (target / ".ruff.toml").exists():
+        return True
+    pyproject = _read_text(target / "pyproject.toml")
+    if "[tool.ruff" in pyproject or re_search_dep(pyproject, "ruff"):
+        return True
+    return any(re_search_dep(_read_text(req), "ruff") for req in target.glob("requirements*.txt"))
+
+
+def python_has_pyright(target: Path) -> bool:
+    """项目是否声明/配置了 pyright / basedpyright。"""
+    if (target / "pyrightconfig.json").exists():
+        return True
+    pyproject = _read_text(target / "pyproject.toml")
+    if "[tool.pyright" in pyproject or "[tool.basedpyright" in pyproject:
+        return True
+    for name in ("pyright", "basedpyright"):
+        if re_search_dep(pyproject, name):
+            return True
+        if any(re_search_dep(_read_text(req), name) for req in target.glob("requirements*.txt")):
+            return True
+    return False
+
 def detect_stack(target: Path) -> dict[str, str]:
     """按项目清单文件判断技术栈与常用命令。"""
     python_markers = ("pyproject.toml", "requirements.txt", "setup.py", "setup.cfg")
@@ -37,13 +80,15 @@ def detect_stack(target: Path) -> dict[str, str]:
                 uses_uv = "[tool.uv]" in pyproject.read_text(encoding="utf-8")
             except OSError:
                 uses_uv = False
+        has_ruff = python_has_ruff(target)
+        has_pyright = python_has_pyright(target)
         if uses_uv:
             return {
                 "name": "python-uv",
                 "install": "uv sync",
                 "test": "uv run pytest -q",
-                "lint": "uv run ruff check .",
-                "type": "uv run pyright",
+                "lint": "uv run ruff check ." if has_ruff else "",
+                "type": "uv run pyright" if has_pyright else "",
             }
         if pyproject.exists():
             install = "pip install -e ."
@@ -53,8 +98,8 @@ def detect_stack(target: Path) -> dict[str, str]:
             "name": "python",
             "install": install,
             "test": "python -m pytest -q",
-            "lint": "python -m ruff check .",
-            "type": "python -m pyright",
+            "lint": "python -m ruff check ." if has_ruff else "",
+            "type": "python -m pyright" if has_pyright else "",
         }
     if (target / "package.json").exists():
         pm = "npm"
@@ -449,9 +494,9 @@ def next_step_for(stack: dict[str, str], with_verify: bool) -> str:
     if name == "generic":
         return "先补全 AGENTS.md 空命令，再按其中「完整验证」跑基线"
     if name == "python-uv":
-        return "先跑 uv sync；再按 AGENTS.md 命令跑测试/lint/类型检查"
+        return "先跑 uv sync；再按 AGENTS.md「完整验证」（通常是测试命令）"
     if name.startswith("python"):
-        return "建 venv 后安装依赖；再按 AGENTS.md 命令跑测试/lint/类型检查"
+        return "建 venv 后安装依赖；再按 AGENTS.md「完整验证」"
     return "按 AGENTS.md 安装依赖并跑「完整验证」"
 
 
@@ -486,10 +531,18 @@ def hook_python(is_python: bool) -> str:
     return "${CLAUDE_PROJECT_DIR}/" + relative
 
 
-def verify_cmd_line(with_verify: bool) -> str:
+def verify_cmd_line(with_verify: bool, stack: dict[str, str] | None = None) -> str:
+    """完整验证：有 verify 脚本用脚本；否则只用已填写的命令（通常是测试）。"""
     if with_verify:
         return "python -I scripts/verify.py"
-    return "跑上面的测试 / Lint / 类型检查"
+    if not stack:
+        return "（请补全上方测试命令）"
+    filled = [stack[key] for key in ("test", "lint", "type") if stack.get(key)]
+    if not filled:
+        return "（请补全上方测试命令）"
+    if len(filled) == 1:
+        return filled[0]
+    return "依次运行上方已填写的测试 / Lint / 类型检查（空项跳过）"
 
 
 def placeholder_values(target: Path, *, with_verify: bool) -> dict[str, str]:
@@ -503,7 +556,7 @@ def placeholder_values(target: Path, *, with_verify: bool) -> dict[str, str]:
         "TEST_CMD": stack["test"],
         "LINT_CMD": stack["lint"],
         "TYPECHECK_CMD": stack["type"],
-        "VERIFY_CMD": verify_cmd_line(with_verify),
+        "VERIFY_CMD": verify_cmd_line(with_verify, stack),
         "PYTHON": hook_python(is_python),
         "STACK": stack["name"],
     }
