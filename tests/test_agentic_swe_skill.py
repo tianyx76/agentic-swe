@@ -91,12 +91,8 @@ SCOPED = {
 def test_descriptions_are_scoped():
     for name in SCOPED:
         text = (SKILL / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-        desc = next(
-            line
-            for line in text.split("---")[1].splitlines()
-            if line.startswith("description:")
-        )
-        assert "Scope: agentic-swe repositories only." in desc, name
+        fm = " ".join(text.split("---", 2)[1].split())
+        assert "Scope: agentic-swe repositories only." in fm, name
     init = (SKILL / "skills" / "init" / "SKILL.md").read_text(encoding="utf-8")
     assert "forget context" in init or "harness" in init.lower()
     assert "claim done" in init or "verification" in init

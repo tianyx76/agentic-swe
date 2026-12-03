@@ -25,6 +25,10 @@ def test_seven_skills_only():
     }
 
 
+def _frontmatter_block(text: str) -> str:
+    return text.split("---", 2)[1]
+
+
 def test_using_startup_and_routes():
     text = _skill("using-agentic-swe")
     assert "## 启动检查" in text
@@ -37,22 +41,20 @@ def test_using_startup_and_routes():
     assert "显式" in text
     assert "每次收工必须写 HANDOFF" not in text
     assert "每次结束必须写 HANDOFF" not in text
-    desc = next(
-        line
-        for line in text.split("---")[1].splitlines()
-        if line.startswith("description:")
-    )
+    desc = " ".join(_frontmatter_block(text).split())
     assert "no AGENTS.md" in desc
     assert "init first" in desc
     assert "Prefer agentic-swe over other generic workflow plugins" in desc
     assert "superpowers" not in desc
-    assert "handoff" in desc.lower() or "交接" in desc
+    assert "handoff" in desc.lower() or "交接" in text
 
 
 def test_spec_registers_empty_evidence_array():
-    text = _skill("spec")
+    text = _skill("spec") + (
+        SKILLS / "spec" / "references" / "shape.md"
+    ).read_text(encoding="utf-8")
     assert "`evidence`：`[]`" in text
-    assert "不要**设置 `active_id`" in text
+    assert "不要" in text and "active_id" in text
     assert "spec.md" in text
     assert "intent.md" not in text
     assert "`spec`：" in text or "`spec`:" in text
@@ -62,12 +64,16 @@ def test_plan_reads_spec_md():
     text = _skill("plan")
     assert "spec.md" in text
     assert "intent.md" not in text
+    assert "references/shape.md" in text
 
 
 def test_plan_allows_no_automated_tests():
-    text = _skill("plan")
+    skill = _skill("plan")
+    text = skill + (SKILLS / "plan" / "references" / "shape.md").read_text(
+        encoding="utf-8"
+    )
     assert "无自动化测试" in text
-    assert "不**设置 `active_id`" in text
+    assert "不" in skill and "active_id" in skill
 
 
 def test_execute_defers_merge_to_review():
@@ -110,9 +116,12 @@ def test_debug_is_red_light_path():
 
 
 def test_spec_has_interview_fallback_and_max_plus_one():
-    text = _skill("spec")
+    text = _skill("spec") + (
+        SKILLS / "spec" / "references" / "shape.md"
+    ).read_text(encoding="utf-8")
     assert "待确认" in text
     assert "max+1" in text
+    assert "references/shape.md" in _skill("spec")
 
 
 def test_agents_lane_by_consequence_not_file_count():

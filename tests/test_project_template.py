@@ -34,6 +34,9 @@ def test_skill_references_exist():
         "using-agentic-swe/references/evidence.md",
         "execute/references/antipatterns.md",
         "review/references/antipatterns.md",
+        "review/references/report.md",
+        "spec/references/shape.md",
+        "plan/references/shape.md",
     ]:
         assert (root / rel).exists(), rel
     assert not (
