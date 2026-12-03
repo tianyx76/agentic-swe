@@ -16,11 +16,12 @@ def test_claude_md_has_lanes_and_entries():
         "L2",
         "L3",
         "agentic-swe:spec",
-        "agentic-swe:execute",
-        "agentic-swe:review",
+        "`execute`",
+        "`review`",
         "/review-pr",
         "同一变更",
         "与语言无关",
+        "不以文件数量为准",
     ]:
         assert token in text, token
     assert len(text.splitlines()) <= 70
@@ -40,7 +41,7 @@ def test_lessons_has_no_pending_todos():
 
 def test_feature_entry_is_spec():
     text = (G / "CLAUDE.md").read_text(encoding="utf-8")
-    assert "功能请求一律从 `agentic-swe:spec` 开始" in text
+    assert "非 L1 的功能请求从 `agentic-swe:spec` 开始" in text
 
 
 def test_git_rule_uses_full_verification():
