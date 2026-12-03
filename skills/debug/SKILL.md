@@ -45,6 +45,14 @@ description: "Use when a bug, test failure, unexpected behavior, or red baseline
 - 连续两次修复都没解决——回到阶段 1。
 - 为了过测改断言或跳过测试。
 
+## 根因不可达
+
+阶段 1–3 反复仍无法稳定复现或证伪时：
+
+1. 把假设链、已做实验、排除项写进 `progress.md` 会话日志。
+2. 停手求助用户，或标 `known-issue` / 外等（可 `blocked`），**不要**猜补丁合入。
+3. 修绿之前仍禁止切换 `active_id`、开新功能。
+
 ## 完成
 
 跑完整验证（按 `AGENTS.md` 命令）后再结束；不要只说“修好了”。更新 progress 的验证结果与下一步。

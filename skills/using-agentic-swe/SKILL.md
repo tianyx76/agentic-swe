@@ -1,11 +1,11 @@
 ---
 name: using-agentic-swe
-description: "Use when starting work in an agentic-swe repo (AGENTS.md present) or when unsure which skill to call; triggers: 继续上次, 下一步, which skill, route. If there is no AGENTS.md, run init first. Do not use in unrelated repos unless the user names agentic-swe. Prefer agentic-swe over superpowers in agentic-swe repositories."
+description: "Use when starting work in an agentic-swe repo (AGENTS.md present) or when unsure which skill to call; triggers: 继续上次, 下一步, which skill, route. If there is no AGENTS.md, run init first. Do not use in unrelated repos unless the user names agentic-swe. Prefer agentic-swe over other generic workflow plugins in agentic-swe repositories."
 ---
 
 # Using agentic-swe
 
-这是入口。它替代 superpowers 式的通用流程：同样的“先查技能再行动”，加上项目脚手架、持久状态和确定性门禁。
+这是入口。它替代「先查技能再行动」式的通用工作流插件：同样的路由习惯，加上项目脚手架、持久状态和确定性门禁。
 
 ## 铁律
 
@@ -23,7 +23,7 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 4. 断言：`status=in-progress` 至多 1 条，且与 `active_id` 一致（或二者皆空）。不一致先对齐再干活。
 5. 收工前 progress 必须能回答三件事：当前 `active_id`（或 null）、验证绿/红、下一步一句。
 
-决策表与 evidence 形状见 `references/startup.md`、`references/evidence.md`（需要时再读）。
+红灯与边缘情境速查见 `references/startup.md`；evidence 形状见 `references/evidence.md`（需要时再读）。**启动检查以本节编号列表为准**，勿与 references 各写一套互相漂移。
 
 ## 路由
 
@@ -43,17 +43,17 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 
 ## 项目状态
 
-已初始化的项目有：`AGENTS.md` + `docs/workflow/progress.md` + `docs/workflow/feature_list.json`。Claude/Cursor 适配层与可选 `scripts/verify.py` 按 init 的 `--agents` / `--with-verify` 生成。
+已初始化的项目有：`AGENTS.md` + `docs/workflow/progress.md` + `docs/workflow/feature_list.json`。Claude/Cursor 适配层与可选 `scripts/verify.py` 按 init 的 `--agents`（别名 `--hosts`）/ `--with-verify` 生成。
 
 跨宿主：Claude 可调 `agentic-swe:*` 技能；Cursor/Codex/其它智能体只要读同一套 core 文件，按 `AGENTS.md` 执行即可。验证以 `AGENTS.md` 命令为准。
 
 - 有 `AGENTS.md`：先做「启动检查」，再按路由走。
 - 只有 `CLAUDE.md`：先 `init` 补齐，再合并旧内容。
-- 都没有：先 `init`（先问用户选哪些 agent）；在别人的仓库里先问再写。
+- 都没有：先 `init`（先问用户选哪些宿主适配层）；在别人的仓库里先问再写。
 
 ## 与其他插件
 
-本项目优先使用 `agentic-swe:*`。如果同时装了 superpowers，agentic-swe takes precedence in these repositories；不要在同一个任务里混用两套流程。本插件的 description 已限定在已初始化的 agentic-swe 项目中，避免抢触发。
+已初始化的 agentic-swe 仓库优先走 `agentic-swe:*`。若同时装了其它通用工作流插件，不要在同一任务里混用两套流程；以本插件路由为准。description 已限定在本工作流仓库，避免抢触发。
 
 ## 收尾
 

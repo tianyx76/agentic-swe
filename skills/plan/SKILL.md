@@ -57,6 +57,7 @@ description: "Use when intent.md is approved, before code: turn it into an execu
 
 ## 审查重点
 - spec 没写、但最可能出问题的输入或失败模式，每条一个
+  （例：空输入、超时半成功、权限拒绝后状态是否回滚）
 
 ## 任务
 
@@ -65,7 +66,7 @@ description: "Use when intent.md is approved, before code: turn it into an execu
   - 失败测试：`（测试名或路径；跟项目栈约定）`
   - 实现：...
   - 验证：`（AGENTS.md 中的测试/验证命令或本任务专用命令）`
-  - 提交：`feat(x): ...`
+  - 提交：`feat(<scope>): <与本任务一致的中文简述>`
 
 - [ ] 任务 2：...
 ```

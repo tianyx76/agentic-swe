@@ -86,7 +86,8 @@ def test_descriptions_are_scoped():
     using = (SKILL / "skills" / "using-agentic-swe" / "SKILL.md").read_text(
         encoding="utf-8"
     )
-    assert "Prefer agentic-swe over superpowers" in using
+    assert "Prefer agentic-swe over other generic workflow plugins" in using
+    assert "superpowers" not in using
 
 
 def test_distribution_files_exist():
@@ -141,7 +142,11 @@ def test_repo_hygiene_files():
 def test_skill_scripts_use_skill_dir():
     text = (SKILL / "skills" / "init" / "SKILL.md").read_text(encoding="utf-8")
     assert "${CLAUDE_SKILL_DIR}/scripts/init.py" in text
-    assert "allowed-tools: Bash(python -I ${CLAUDE_SKILL_DIR}/scripts/" in text
+    assert (
+        'allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" *)'
+        in text
+    )
+    assert "python -I" in text and "PYTHONPATH" in text
 
 
 def test_metadata_has_no_template_placeholders():
@@ -394,6 +399,14 @@ def test_init_java_maven_and_generic_next_step(tmp_path):
     r2 = run_init(empty)
     assert r2.returncode == 0
     assert "补全 AGENTS.md 空命令" in r2.stdout
+
+
+def test_init_hosts_alias_matches_agents(tmp_path):
+    (tmp_path / "package.json").write_text('{"name":"x"}', encoding="utf-8")
+    r = run_init(tmp_path, extra=["--hosts", "cursor"])
+    assert r.returncode == 0
+    assert (tmp_path / ".cursor" / "rules" / "agentic-swe.mdc").exists()
+    assert not (tmp_path / "CLAUDE.md").exists()
 
 
 def test_init_node_with_verify_uses_path_python_hook(tmp_path):

@@ -40,7 +40,8 @@ def test_using_startup_and_routes():
     )
     assert "no AGENTS.md" in desc
     assert "init first" in desc
-    assert "Prefer agentic-swe over superpowers" in desc
+    assert "Prefer agentic-swe over other generic workflow plugins" in desc
+    assert "superpowers" not in desc
 
 
 def test_spec_registers_empty_evidence_array():
@@ -68,12 +69,21 @@ def test_review_keeps_in_progress_on_reject():
     assert "保持" in text and "in-progress" in text
     assert "blocked" in text
     assert "references/antipatterns.md" in text
+    assert "pr-review-toolkit" not in text
+    assert "没有子 agent" in text or "宿主没有子 agent" in text
 
 
 def test_debug_is_red_light_path():
     text = _skill("debug")
     assert "启动检查" in text
     assert "修绿之前不要切换 `active_id`" in text
+    assert "根因不可达" in text
+
+
+def test_spec_has_interview_fallback_and_max_plus_one():
+    text = _skill("spec")
+    assert "待确认" in text
+    assert "max+1" in text
 
 
 def test_agents_template_matches_workflow():

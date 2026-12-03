@@ -26,7 +26,7 @@ description: "Use when an approved plan.md exists and implementation should star
 - **子 agent**：harness 有 subagent 且任务相对独立时，每个任务交给新上下文实现，再进入 `review`。
 - **并行**：任务之间没有共享状态时，可以并行分发；有共享文件/接口时不要并行。注意：并行指实现任务，不是并行多个 feature。
 
-模式在任务开始时确定，不要中途混用。
+模式由**当前实现者**在开干前按任务独立性与宿主能力选定（默认内联），写入 progress「下一步」一句即可；**不要中途混用**。
 
 ## 每个任务
 

@@ -30,8 +30,9 @@ description: "Use when a task or branch is implemented and before merge, opening
 
 ### 2. 换一个上下文
 
-- 用子 agent 或新会话评审；不要让实现者自批。
-- 有 `pr-review-toolkit` 时运行 `/review-pr`，合并它的 Critical/Important。
+- **优先**：子 agent 或新会话评审；不要让实现者自批。
+- 宿主没有子 agent：让用户开新会话粘贴 diff / 评审表，或由另一模型/同事按同一四轮清单审；实现者只整理材料，不写「可以合并」结论。
+- 若已安装专门的 PR 评审工具/命令，可跑一遍并把 Critical/Important 并入本表；没有则跳过。
 
 ### 3. 分级
 

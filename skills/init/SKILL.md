@@ -1,31 +1,35 @@
 ---
 name: init
 description: "Use when a project has no agentic-swe workflow, or AGENTS.md/CLAUDE.md need merging (初始化工作流 / 迁移 CLAUDE.md / bootstrap). Use even if only a CLAUDE.md exists. Do not use once AGENTS.md + docs/workflow are healthy unless repairing templates. Scope: agentic-swe repositories only."
-allowed-tools: Bash(python -I ${CLAUDE_SKILL_DIR}/scripts/init.py *)
+allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" *)
 ---
 
 # Init
 
 只新建缺失文件；已有文件保留，不覆盖、不备份（回滚靠 git）。已有指令文件由你合并重写。
 
+`python -I`：忽略用户 `PYTHONPATH` 等环境干扰，用隔离解释器跑本 skill 自带脚本（非项目业务代码）。
+
 ## 1. 判断状态
 
 | 状态 | 判定 | 动作 |
 |---|---|---|
-| 已初始化 | 有 `AGENTS.md` + `docs/workflow/progress.md` + `docs/workflow/feature_list.json` | 进入合并/修复；按需补 agent 适配层 |
-| 旧版单 agent | 只有 `CLAUDE.md` | 先补缺失，再合并 |
-| 未初始化 | 没有 `AGENTS.md` | 先问用户选哪些 agent，再生成 |
+| 已初始化 | 有 `AGENTS.md` + `docs/workflow/progress.md` + `docs/workflow/feature_list.json` | 进入合并/修复；按需补宿主适配层 |
+| 旧版单宿主 | 只有 `CLAUDE.md` | 先补缺失，再合并 |
+| 未初始化 | 没有 `AGENTS.md` | 先问用户选哪些宿主适配层，再生成 |
 
 在别人的仓库里先问再写。
 
-## 2. 先问 agent，再 dry-run，确认后 `--apply`
+## 2. 先问宿主适配层，再 dry-run，确认后 `--apply`
 
 先问用户要哪些适配层：`claude` / `cursor` / 只要核心（`agents`/`codex`）。再跑：
 
 ```bash
-python -I ${CLAUDE_SKILL_DIR}/scripts/init.py --target <项目> --agents <选择> [--with-verify] [--with-gitignore] [--trust-venv]
-python -I ${CLAUDE_SKILL_DIR}/scripts/init.py --target <项目> --apply --agents <选择> [--with-verify] [--with-gitignore] [--trust-venv]
+python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" --target <项目> --agents <选择> [--with-verify] [--with-gitignore] [--trust-venv]
+python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" --target <项目> --apply --agents <选择> [--with-verify] [--with-gitignore] [--trust-venv]
 ```
+
+`--agents`（别名 `--hosts`）选的是**生成哪些宿主适配文件**（Claude/Cursor/core），**不是** Claude Code 技能 frontmatter 里的 `agent:` 字段，也不是要启动的子代理。
 
 不带 `--apply` 只列出将新建与已保留的文件；用户确认后才加 `--apply` 写盘。
 
@@ -39,7 +43,7 @@ python -I ${CLAUDE_SKILL_DIR}/scripts/init.py --target <项目> --apply --agents
 - `--with-verify`（可选增强）：生成 `scripts/verify.py`；仅 Claude 且带 verify 时才接 Stop hook。**验证真相源仍是 `AGENTS.md` 命令**
 - 没有 `.gitignore` 时先问用户；确认后加 `--with-gitignore`
 - 项目已有 `.venv` 且要用 venv 跑 hook 时，确认可信后加 `--trust-venv`
-- 已有 `scripts/verify.py` 与模板不一致时，不把 hook 指向它
+- 已有 `scripts/verify.py` 与模板不一致时，不把 hook 指向它（可提示用户手工对齐或删后重跑 `--with-verify`）
 
 默认 `--agents agents`（只核心）；不要替用户默认塞 Claude/Cursor 文件。
 

@@ -26,7 +26,8 @@ global/（--global）→ ~/.claude 层
   - 否则 `generic`（命令留空，须手工补全）
 - 按栈填充 `AGENTS.md` 的 `{{PROJECT_NAME}}`、`{{INSTALL_CMD}}`、`{{TEST_CMD}}`、`{{LINT_CMD}}`、`{{TYPECHECK_CMD}}`、`{{VERIFY_CMD}}`、`{{DATE}}`。
 - **验证真相源始终是 `AGENTS.md` 命令**；`--with-verify` 生成的脚本只是可选增强。
-- 默认 `--agents agents`：只生成核心；先问用户再传 `--agents`。
+- `--agents`（别名 `--hosts`）选宿主适配层，不是 Claude 的 `agent:` frontmatter。
+- 默认 `--agents agents`：只生成核心；先问用户再传 `--agents` / `--hosts`。
 - 只有 `--agents claude` 才生成 `.claude/`；只有 `--with-verify` 才在 Claude settings 里接 Stop hook。
 - 非 Claude 或不带 `--with-verify`：不写 hooks（有 settings 时只保留 permissions）。
 - 只新建缺失文件；已存在的一律**保留**，不覆盖、不备份。已有指令文件由 `init` skill 的合并流程重写。

@@ -30,6 +30,8 @@ description: "Use when the user asks for a feature or behavior change spanning f
 判定：跨文件且有验收标准 → 至少 L2；命中高风险面 → L3；不清向上取一档。
 L1 就告诉用户“直接做，不需要规格”，然后停止（可不改 feature_list；由用户确认后跳过 plan，改完按 AGENTS 验证）。
 
+用户不愿继续访谈或只给一句话时：用代码/文档能推断的写一版「待确认」intent（开放问题列满），标状态待批准；**仍须用户确认后才能 plan**，不要擅自实现。
+
 ## 3. 写 intent.md 并登记 feature
 
 路径：`docs/specs/YYYY-MM-DD-<slug>/intent.md`。
@@ -53,7 +55,7 @@ L1 就告诉用户“直接做，不需要规格”，然后停止（可不改 f
 
 同时在 `docs/workflow/feature_list.json` 追加一项（若不存在）：
 
-- `id`：`feat-XXX`（递增）
+- `id`：`feat-XXX`（取现有 id 数字部分的 **max+1**，勿并行会话各猜下一个号）
 - `name` / 简述
 - `status`：`not-started`
 - `dependencies`：已有前置 id 列表

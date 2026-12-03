@@ -526,8 +526,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="只打印计划（默认行为）")
     parser.add_argument(
         "--agents",
+        "--hosts",
+        dest="agents",
         default="agents",
-        help="逗号分隔：claude,cursor,agents,codex,all（默认 agents=仅核心）",
+        help=(
+            "宿主适配层（非 Claude frontmatter agent:）："
+            "claude,cursor,agents,codex,all（默认 agents=仅核心）；可用 --hosts 同义"
+        ),
     )
     parser.add_argument(
         "--trust-venv",
