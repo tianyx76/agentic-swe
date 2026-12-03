@@ -19,9 +19,11 @@ def test_claude_md_has_lanes_and_entries():
         "agentic-swe:execute",
         "agentic-swe:review",
         "/review-pr",
+        "同一变更",
+        "与语言无关",
     ]:
         assert token in text, token
-    assert len(text.splitlines()) <= 60
+    assert len(text.splitlines()) <= 70
 
 
 def test_rules_are_small_and_named():

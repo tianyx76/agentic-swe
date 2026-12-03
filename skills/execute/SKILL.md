@@ -7,6 +7,8 @@ description: "Use when an approved plan.md exists and implementation should star
 
 计划已经做完思考。你负责按计划实现、用测试证明每一步，并留下能跨会话恢复的记录。
 
+每个任务改行为时，同步更新注释、文档与受影响配套（配置 / 模板 / 示例 / 评测等）；只改实现源文件不算完成（与语言无关）。
+
 常见反例见 `references/antipatterns.md`（偏离时再读）。
 
 ## 0. 准备

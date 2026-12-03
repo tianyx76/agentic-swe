@@ -9,5 +9,6 @@
 | 勾选 plan 却不跑任务验证 | 每任务跑通再勾、再提交 |
 | 全部勾完就标 `done` / 用 execute 开 PR | 只写 `evidence` 草稿，交给 `review` |
 | 无测试任务硬造空测试 | 尊重 plan 的「无自动化测试」说明 |
+| 只改实现、不改测试/文档/配套 | 同一变更交付面改齐（与语言无关） |
 | 聊天里记进度，不改 progress / feature_list | 同步 Active Feature、验证结果、下一步 |
 | 计划不对就偷偷改范围 | 先写 `Ruling: …`，再改 plan 或停下来问 |

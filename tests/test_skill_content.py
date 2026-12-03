@@ -85,6 +85,10 @@ def test_agents_template_matches_workflow():
     assert "安全红线" in text
     assert "上下文压缩" in text
     assert "session-handoff" not in text
+    assert "同一变更交付面" in text
+    assert "只改实现" in text
+    assert "与语言无关" in text
+    assert ".py" not in text.split("同一变更交付面")[1][:200]
 
 
 def test_feature_list_evidence_is_array():
