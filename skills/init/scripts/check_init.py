@@ -69,17 +69,34 @@ def python_has_pyright(target: Path) -> bool:
             return True
     return False
 
+def uv_lock_is_usable(path: Path) -> bool:
+    """uv.lock 存在且可解析（至少含 version）；空文件/乱码不算 uv 项目。"""
+    if not path.is_file():
+        return False
+    raw = _read_text(path).lstrip("\ufeff").strip()
+    if not raw:
+        return False
+    import tomllib
+
+    try:
+        data = tomllib.loads(raw)
+    except tomllib.TOMLDecodeError:
+        return False
+    return isinstance(data, dict) and "version" in data
+
+def uses_uv_project(target: Path) -> bool:
+    """是否按 uv 工作流写命令：有效 uv.lock，或 pyproject 含 [tool.uv]。"""
+    if uv_lock_is_usable(target / "uv.lock"):
+        return True
+    return "[tool.uv]" in _read_text(target / "pyproject.toml")
+
+
 def detect_stack(target: Path) -> dict[str, str]:
     """按项目清单文件判断技术栈与常用命令。"""
     python_markers = ("pyproject.toml", "requirements.txt", "setup.py", "setup.cfg")
     if any((target / name).exists() for name in python_markers):
         pyproject = target / "pyproject.toml"
-        uses_uv = (target / "uv.lock").exists()
-        if pyproject.exists() and not uses_uv:
-            try:
-                uses_uv = "[tool.uv]" in pyproject.read_text(encoding="utf-8")
-            except OSError:
-                uses_uv = False
+        uses_uv = uses_uv_project(target)
         has_ruff = python_has_ruff(target)
         has_pyright = python_has_pyright(target)
         if uses_uv:
@@ -605,36 +622,32 @@ def init_project(
     venv_exists = (target / ".venv").exists()
     use_venv_hook = with_verify and want_claude and is_python
     venv_untrusted = use_venv_hook and venv_exists and not trust_venv
+    # 提示走 stdout，避免 Windows/PowerShell 把 stderr 渲成「失败红字」
     if use_venv_hook and not venv_exists:
         print(
-            "警告：未发现 .venv；Claude Stop hook 需要它。"
-            "请先运行 uv sync（uv 项目）或 python -m venv .venv。",
-            file=sys.stderr,
+            "提示：未发现 .venv；Claude Stop hook 需要它。"
+            "请先运行 uv sync（uv 项目）或 python -m venv .venv。"
         )
     if not (target / ".gitignore").exists() and not with_gitignore:
         print(
-            "未发现 .gitignore；如需生成基础版，确认后加 --with-gitignore。",
-            file=sys.stderr,
+            "提示：未发现 .gitignore；如需生成基础版，确认后加 --with-gitignore。"
         )
     if not with_verify:
         print(
-            "未生成 scripts/verify.py；验证命令已写入 AGENTS.md。"
-            "需要跨 agent 脚本门禁时加 --with-verify。",
-            file=sys.stderr,
+            "提示：未生成 scripts/verify.py；验证命令已写入 AGENTS.md。"
+            "需要跨 agent 脚本门禁时加 --with-verify。"
         )
     legacy = (target / "CLAUDE.md").exists() and not (target / "AGENTS.md").exists()
     if legacy:
         if want_claude:
             print(
-                "检测到旧版 CLAUDE.md：已保留，不备份。"
-                "请把已有内容并入 AGENTS.md，再把 CLAUDE.md 改写为 @AGENTS.md 导入层。",
-                file=sys.stderr,
+                "提示：检测到旧版 CLAUDE.md：已保留，不备份。"
+                "请把已有内容并入 AGENTS.md，再把 CLAUDE.md 改写为 @AGENTS.md 导入层。"
             )
         else:
             print(
-                "检测到旧版 CLAUDE.md：已保留；本次不生成 CLAUDE.md。"
-                "建议加 --agents claude，合并内容后再改写为 @AGENTS.md 导入层。",
-                file=sys.stderr,
+                "提示：检测到旧版 CLAUDE.md：已保留；本次不生成 CLAUDE.md。"
+                "建议加 --agents claude，合并内容后再改写为 @AGENTS.md 导入层。"
             )
     values = placeholder_values(target, with_verify=with_verify)
     if not dry_run:

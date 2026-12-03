@@ -204,16 +204,28 @@ def test_check_init_fails_when_missing(tmp_path):
 
 def test_python_stack_omits_missing_devtools(tmp_path):
     (tmp_path / "pyproject.toml").write_text(
-        "[project]\nname='toy'\nversion='0.1.0'\n",
+        "[project]\nname='toy'\nversion='0.1.0'\n\n[tool.uv]\n",
         encoding="utf-8",
     )
-    (tmp_path / "uv.lock").write_text("", encoding="utf-8")
     assert run_init(tmp_path).returncode == 0
     agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "uv run pytest -q" in agents
     assert "ruff" not in agents
     assert "pyright" not in agents
     assert "- 完整验证：uv run pytest -q" in agents
+
+
+def test_empty_uv_lock_does_not_force_uv_commands(tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        "[project]\nname='toy'\nversion='0.1.0'\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "uv.lock").write_text("", encoding="utf-8")
+    assert run_init(tmp_path).returncode == 0
+    agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+    assert "uv sync" not in agents
+    assert "python -m pytest -q" in agents
+    assert "- 完整验证：python -m pytest -q" in agents
 
 
 def test_python_stack_includes_ruff_when_configured(tmp_path):
@@ -418,7 +430,7 @@ def test_init_apply_writes_core_only_by_default(tmp_path):
     assert not (tmp_path / ".cursor").exists()
     assert not (tmp_path / ".claude").exists()
     assert not (tmp_path / "scripts" / "verify.py").exists()
-    assert "--with-verify" in r.stderr
+    assert "--with-verify" in (r.stdout + r.stderr)
     features = json.loads(
         (tmp_path / "docs" / "workflow" / "feature_list.json").read_text(encoding="utf-8")
     )
@@ -684,7 +696,10 @@ def test_init_global_sandboxed(tmp_path):
 
 def test_init_uv_project_uses_uv_commands(tmp_path):
     (tmp_path / "pyproject.toml").write_text("[project]\nname='x'\n", encoding="utf-8")
-    (tmp_path / "uv.lock").write_text("", encoding="utf-8")
+    (tmp_path / "uv.lock").write_text(
+        'version = 1\nrequires-python = ">=3.11"\n',
+        encoding="utf-8",
+    )
     r = run_init(tmp_path)
     assert r.returncode == 0, r.stderr
     agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
@@ -697,7 +712,7 @@ def test_init_does_not_create_gitignore_by_default(tmp_path):
     r = run_init(tmp_path)
     assert r.returncode == 0
     assert not (tmp_path / ".gitignore").exists()
-    assert "--with-gitignore" in r.stderr
+    assert "--with-gitignore" in (r.stdout + r.stderr)
 
 
 def test_init_with_gitignore_creates_it(tmp_path):
@@ -719,7 +734,7 @@ def test_init_warns_when_venv_missing_for_python_verify(tmp_path):
     (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
     r = run_init(tmp_path, extra=["--agents", "claude", "--with-verify"])
     assert r.returncode == 0
-    assert "未发现 .venv" in r.stderr
+    assert "未发现 .venv" in (r.stdout + r.stderr)
 
 
 def test_dry_run_lists_planned_files(tmp_path):
@@ -736,8 +751,9 @@ def test_init_keeps_legacy_claude_for_agent_merge(tmp_path):
     (tmp_path / "CLAUDE.md").write_text("legacy rules\n", encoding="utf-8")
     r = run_init(tmp_path, extra=["--agents", "claude"])
     assert r.returncode == 0
-    assert "已保留" in r.stderr
-    assert "并入" in r.stderr
+    out = r.stdout + r.stderr
+    assert "已保留" in out
+    assert "并入" in out
     assert (tmp_path / "AGENTS.md").exists()
     assert (tmp_path / "CLAUDE.md").read_text(encoding="utf-8") == "legacy rules\n"
     assert not list(tmp_path.glob("*.bak.*"))
@@ -846,5 +862,5 @@ def test_init_warns_legacy_without_claude_agent(tmp_path):
     (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
     (tmp_path / "CLAUDE.md").write_text("legacy rules\n", encoding="utf-8")
     r = run_init(tmp_path, extra=["--agents", "agents"])
-    assert "旧版 CLAUDE.md" in r.stderr
+    assert "旧版 CLAUDE.md" in (r.stdout + r.stderr)
     assert (tmp_path / "CLAUDE.md").read_text(encoding="utf-8") == "legacy rules\n"
