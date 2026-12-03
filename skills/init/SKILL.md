@@ -36,7 +36,7 @@ python -I ${CLAUDE_SKILL_DIR}/scripts/init.py --target <项目> --apply --agents
 - `--agents cursor`：`.cursor/rules/agentic-swe.mdc`
 - `--agents agents` / `codex`：只要核心；`all` = claude+cursor
 - 技术栈命令由 recon 写入 `AGENTS.md`，不预置栈专属文件
-- `--with-verify`：生成可移植 `scripts/verify.py`；仅 Claude 且带 verify 时才接 Stop hook
+- `--with-verify`（可选增强）：生成 `scripts/verify.py`；仅 Claude 且带 verify 时才接 Stop hook。**验证真相源仍是 `AGENTS.md` 命令**
 - 没有 `.gitignore` 时先问用户；确认后加 `--with-gitignore`
 - 项目已有 `.venv` 且要用 venv 跑 hook 时，确认可信后加 `--trust-venv`
 - 已有 `scripts/verify.py` 与模板不一致时，不把 hook 指向它
@@ -58,7 +58,7 @@ python -I ${CLAUDE_SKILL_DIR}/scripts/init.py --target <项目> --apply --agents
 
 1. 填 `AGENTS.md` 的命令、约定、陷阱、决策。
 2. 按栈安装依赖（见 `AGENTS.md`）。
-3. 跑 `AGENTS.md` 里的完整验证命令（或 `python -I scripts/verify.py`），基线必须通过。
+3. 跑 `AGENTS.md` 里的完整验证命令，基线必须通过；若有可选 `scripts/verify.py` 可作增强，不能替代 AGENTS。
 4. 没有 git 的项目先 `git init` 并做基线提交。
 
 ## 参考

@@ -47,4 +47,4 @@ description: "Use when a bug, test failure, unexpected behavior, or red baseline
 
 ## 完成
 
-跑完整验证（类型 / lint / 测试）后再结束；不要只说“修好了”。更新 progress 的验证结果与下一步。
+跑完整验证（按 `AGENTS.md` 命令）后再结束；不要只说“修好了”。更新 progress 的验证结果与下一步。

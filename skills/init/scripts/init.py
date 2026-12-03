@@ -113,6 +113,49 @@ def detect_stack(target: Path) -> dict[str, str]:
             "lint": "cargo clippy -- -D warnings",
             "type": "",
         }
+    if (target / "pom.xml").exists() or (target / "build.gradle").exists() or (
+        target / "build.gradle.kts"
+    ).exists():
+        if (target / "pom.xml").exists():
+            return {
+                "name": "java-maven",
+                "install": "mvn -q -DskipTests dependency:resolve",
+                "test": "mvn -q test",
+                "lint": "",
+                "type": "",
+            }
+        return {
+            "name": "java-gradle",
+            "install": "./gradlew dependencies --quiet",
+            "test": "./gradlew test",
+            "lint": "",
+            "type": "",
+        }
+    if (target / "composer.json").exists():
+        return {
+            "name": "php-composer",
+            "install": "composer install",
+            "test": "composer test",
+            "lint": "",
+            "type": "",
+        }
+    if (target / "Gemfile").exists():
+        return {
+            "name": "ruby-bundler",
+            "install": "bundle install",
+            "test": "bundle exec rake test",
+            "lint": "",
+            "type": "",
+        }
+    if any(target.glob("*.csproj")) or any(target.glob("*.sln")):
+        return {
+            "name": "dotnet",
+            "install": "dotnet restore",
+            "test": "dotnet test",
+            "lint": "",
+            "type": "",
+        }
+    # generic：命令留空，须在 AGENTS.md 手工补全（验证真相源仍是 AGENTS）
     return {"name": "generic", "install": "", "test": "", "lint": "", "type": ""}
 
 
@@ -278,12 +321,17 @@ def harden_settings(
 def next_step_for(stack: dict[str, str], with_verify: bool) -> str:
     name = stack["name"]
     if with_verify:
-        return "填 AGENTS.md 的约定/陷阱/决策；跑 python -I scripts/verify.py"
+        return (
+            "填 AGENTS.md 的约定/陷阱/决策；"
+            "可选跑 python -I scripts/verify.py；验证真相源仍是 AGENTS.md 命令"
+        )
+    if name == "generic":
+        return "先补全 AGENTS.md 空命令，再按其中「完整验证」跑基线"
     if name == "python-uv":
         return "先跑 uv sync；再按 AGENTS.md 命令跑测试/lint/类型检查"
     if name.startswith("python"):
         return "建 venv 后安装依赖；再按 AGENTS.md 命令跑测试/lint/类型检查"
-    return "填 AGENTS.md 的命令/约定/陷阱/决策；跑项目验证"
+    return "按 AGENTS.md 安装依赖并跑「完整验证」"
 
 
 def report(

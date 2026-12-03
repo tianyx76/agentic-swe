@@ -10,13 +10,15 @@
 - 类型检查：{{TYPECHECK_CMD}}
 - 完整验证：{{VERIFY_CMD}}
 
+> **验证真相源就是本段命令**（及「完整验证」）。空项请按项目手工补全。可选的 `scripts/verify.py` 只是增强，不能替代本文件。
+
 ## 启动
 
 写代码前：
 
 1. `pwd` 确认工作目录
 2. 读完本文件
-3. 跑「完整验证」
+3. 跑「完整验证」（优先本文件命令；若已配置可选 verify 脚本亦可）
 4. **若失败：只许修到绿**——禁止推进/切换 `docs/workflow/feature_list.json` 的 `active_id`，禁止开新功能
 5. 读 `docs/workflow/progress.md` 与 `docs/workflow/feature_list.json`
 6. 需要时读项目文档（README / docs）；`git log --oneline -5`
@@ -60,7 +62,8 @@
 
 ## 工作流
 
-使用 `agentic-swe`：`spec` → `plan` → `execute` → `review`；异常用 `debug`。开 PR / 宣称完成走 `review`。
+工作流：`spec` → `plan` → `execute` → `review`；异常用 `debug`。开 PR / 宣称完成走 `review`。  
+宿主若支持 agentic-swe 技能则调用对应 skill；否则任何编码智能体按本文件 + `docs/workflow/` 执行同一契约。
 
 - **L1**：单文件低风险且用户确认 → 可直接做（可不进 feature_list，跳过 spec/plan）
 - **L2**：先 `intent.md` + `plan.md`，并登记 feature_list，批准后实现

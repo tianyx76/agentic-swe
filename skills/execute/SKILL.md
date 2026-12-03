@@ -66,7 +66,7 @@ description: "Use when an approved plan.md exists and implementation should star
 
 ## 完成前验证
 
-全部任务勾选后，跑完整验证：按 `AGENTS.md` 的命令（类型 → lint → 测试）；若有 `scripts/verify.py` 则跑它。把命令与结果写入 `progress.md`「验证结果」，并写入该 feature 的 `evidence` 草稿（数组，元素为 `{cmd, result, date}`）。工具缺失就列在“未运行”。失败即停；没有新输出不说完成。**此时尚不标 `done`。**
+全部任务勾选后，跑完整验证：**以 `AGENTS.md`「命令 / 完整验证」为准**（按其中列出的测试、lint、类型检查等执行）。若项目另有可选 `scripts/verify.py`，可作增强，不能替代 AGENTS。把命令与结果写入 `progress.md`「验证结果」，并写入该 feature 的 `evidence` 草稿（数组，元素为 `{cmd, result, date}`）。工具缺失就列在“未运行”。失败即停；没有新输出不说完成。**此时尚不标 `done`。**
 
 ## 完成
 

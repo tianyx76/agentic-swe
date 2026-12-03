@@ -89,6 +89,27 @@ def test_agents_template_matches_workflow():
     assert "只改实现" in text
     assert "与语言无关" in text
     assert ".py" not in text.split("同一变更交付面")[1][:200]
+    assert "验证真相源" in text
+    assert "宿主若支持" in text or "按本文件" in text
+
+
+def test_plan_and_evidence_are_stack_neutral():
+    plan = _skill("plan")
+    assert "tests/test_x.py" not in plan
+    assert "栈约定" in plan or "AGENTS.md" in plan
+    evidence = (
+        SKILLS / "using-agentic-swe" / "references" / "evidence.md"
+    ).read_text(encoding="utf-8")
+    assert "uv run pytest" not in evidence
+    assert "AGENTS.md" in evidence
+
+
+def test_readme_covers_multi_host_and_optional_verify():
+    readme = (SKILL / "README.md").read_text(encoding="utf-8")
+    assert "Cursor" in readme and "Codex" in readme
+    assert "验证真相源" in readme
+    assert "可选增强" in readme
+    assert "Claude Code" in readme
 
 
 def test_feature_list_evidence_is_array():

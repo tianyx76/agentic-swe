@@ -342,6 +342,21 @@ def test_init_node_without_scripts_uses_if_present(tmp_path):
     assert "npm run lint --if-present" in agents
 
 
+def test_init_java_maven_and_generic_next_step(tmp_path):
+    (tmp_path / "pom.xml").write_text("<project/>", encoding="utf-8")
+    r = run_init(tmp_path)
+    assert r.returncode == 0
+    agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+    assert "mvn -q test" in agents
+    assert "验证真相源" in agents
+
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    r2 = run_init(empty)
+    assert r2.returncode == 0
+    assert "补全 AGENTS.md 空命令" in r2.stdout
+
+
 def test_init_node_with_verify_uses_path_python_hook(tmp_path):
     (tmp_path / "package.json").write_text('{"name":"x"}', encoding="utf-8")
     r = run_init(tmp_path, extra=["--agents", "claude", "--with-verify"])

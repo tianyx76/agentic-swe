@@ -43,7 +43,9 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 
 ## 项目状态
 
-已初始化的项目有：`AGENTS.md` + `docs/workflow/progress.md` + `docs/workflow/feature_list.json`。Claude/Cursor 适配层与 `scripts/verify.py` 按 init 时的 `--agents` / `--with-verify` 可选生成。
+已初始化的项目有：`AGENTS.md` + `docs/workflow/progress.md` + `docs/workflow/feature_list.json`。Claude/Cursor 适配层与可选 `scripts/verify.py` 按 init 的 `--agents` / `--with-verify` 生成。
+
+跨宿主：Claude 可调 `agentic-swe:*` 技能；Cursor/Codex/其它智能体只要读同一套 core 文件，按 `AGENTS.md` 执行即可。验证以 `AGENTS.md` 命令为准。
 
 - 有 `AGENTS.md`：先做「启动检查」，再按路由走。
 - 只有 `CLAUDE.md`：先 `init` 补齐，再合并旧内容。

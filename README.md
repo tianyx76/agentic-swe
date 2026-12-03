@@ -2,7 +2,7 @@
 
 软件工程工作流 + 项目管理：7 个情境触发的技能，覆盖规格、计划、执行、调试、评审，外加项目脚手架与状态。
 
-**通用性插件**（技术栈无关）；栈与 agent 适配层在具体项目 `init` 时再定。
+**通用性插件**（技术栈无关、多智能体契约同一套）；形态对齐 [Claude Code Skills/Plugins](https://code.claude.com/docs/en/skills)。栈与宿主适配层在项目 `init` 时再定。
 
 ## 范围（做什么 / 不做什么）
 
@@ -10,17 +10,19 @@
 
 **不做：** 模型 tool-loop / 运行时、记忆或 RAG 系统、多 agent 调度引擎、观察压缩、替代宿主沙箱与权限弹窗。
 
-改行为时按「同一变更交付面」：实现、测试、注释、文档，以及受影响的配置 / CI / 模板 / 示例 / 评测一并改齐（与语言无关，不限定某扩展名）。
+改行为时按「同一变更交付面」：实现、测试、注释、文档，以及受影响的配置 / CI / 模板 / 示例 / 评测一并改齐（与语言无关）。
+
+**验证真相源**：始终是项目 `AGENTS.md` 里的命令字符串。`--with-verify` 生成的脚本只是可选增强。
 
 ## 安全
 
 - Claude 适配层：`settings.json` 对密钥类路径 `deny`（`.env`、credentials、私钥等）；不靠本插件扫描业务代码漏洞。
-- `--with-verify` 时 Stop hook 可跑项目 `scripts/verify.py`（可选、须快）。
+- `--with-verify` 时 Stop hook 可跑项目验证脚本（可选、须快；仅 Claude）。
 - **Lethal trifecta**（私网工具 + 不可信内容 + 外连）由宿主权限与项目约定约束；本插件不替代网关或沙箱。
 
-## 安装
+## 安装（按宿主）
 
-从 Git 仓库安装：
+### Claude Code（参考实现，插件技能）
 
 ```bash
 claude plugin marketplace add https://github.com/tianyx76/agentic-swe
@@ -34,6 +36,16 @@ claude plugin marketplace update tian-tools
 claude plugin update agentic-swe
 claude plugin uninstall agentic-swe
 ```
+
+技能命令形如 `/agentic-swe:init`、`/agentic-swe:spec`（见官方 [Skills](https://code.claude.com/docs/en/skills) / [Plugins](https://code.claude.com/docs/en/plugins/components)）。
+
+### Cursor / Codex / 其它读 AGENTS 的智能体
+
+1. 用任意方式拿到本仓库后，在目标项目跑 init 的 **core**（`--agents agents` 或 `codex`），或手工放入 `AGENTS.md` + `docs/workflow/progress.md` + `feature_list.json`。
+2. Cursor 可再加 `--agents cursor`（生成 `.cursor/rules/`）。
+3. Codex 等：只依赖 core；按 `AGENTS.md` 与 `docs/workflow/` 执行同一工作流（不必加载 Claude 技能协议）。
+
+跨宿主成功标准：**同一套文件契约**，不是同一套插件 API。
 
 ## 7 个技能
 
@@ -52,8 +64,9 @@ claude plugin uninstall agentic-swe
 ## 第一次初始化
 
 ```bash
-/agentic-swe:init                         # 先问 agent，再 dry-run
+/agentic-swe:init                         # Claude：先问 agent，再 dry-run
 /agentic-swe:init --apply --agents claude # 确认后写入
+# 或（任意宿主）：python -I <skill>/scripts/init.py --target <项目> --apply --agents agents
 ```
 
 分层生成（模板在 `skills/init/templates/{core,claude,cursor,verify,global}/`）：
@@ -70,18 +83,18 @@ claude/（--agents claude）
 cursor/（--agents cursor）
   .cursor/rules/agentic-swe.mdc
 
-verify/（--with-verify）
+verify/（--with-verify，可选增强）
   scripts/verify.py
   scripts/check_feature_list.py
 
 可选 --with-gitignore → .gitignore
 ```
 
-默认 `--agents agents`（只核心）。验证命令写入 `AGENTS.md`；需要跨 agent 脚本门禁时再加 `--with-verify`。开 PR / 宣称完成走 `review`，不要用 `execute` 代替。
+默认 `--agents agents`（只核心）。验证命令写入 `AGENTS.md`；需要脚本门禁时再加 `--with-verify`（非必需）。开 PR / 宣称完成走 `review`。
 
 `feature_list.json` 管功能状态与证据；`plan.md` 管当前功能的实施步骤；同时只允许一个 `active_id`。`evidence` 为 `[{cmd, result, date}, ...]`；验证红灯时只许修到绿，禁止开新功能。
 
-`--with-verify` 时在用户项目生成 `scripts/check_feature_list.py` 与 `scripts/verify.py`（先纪律再测试/lint）：
+可选增强示例（有 `--with-verify` 时）：
 
 ```bash
 python -I scripts/check_feature_list.py docs/workflow/feature_list.json
@@ -90,7 +103,7 @@ python -I scripts/verify.py
 
 ## 铁律
 
-1. 任务完成后必须执行验证命令。
+1. 任务完成后必须按 `AGENTS.md` 执行验证命令。
 2. 禁止自己审查自己写的代码。
 3. 硬规则进 hook（仅 Claude 且 `--with-verify`），偏好进记忆文件等。
 4. 按问题规模执行：L1 直接做，L2 先 spec，L3 再加 ADR/审计/回滚。
@@ -99,5 +112,5 @@ python -I scripts/verify.py
 ## 限制
 
 - 本机 `claude plugin eval` 对部分 case 可能报 `unrecognized_model`；scaffold 注入以实际 harness 为准。
-- 插件技能主体面向 Claude Code；Codex/Cursor 主要通过 `AGENTS.md`（及可选 Cursor 规则）使用。
-- CI 跑 pytest（含 `feature_list` 纪律）；`claude plugin eval` 手跑，不堵合并。
+- 插件技能打包形态面向 Claude Code；其它宿主通过 **core 文件契约** 使用同一工作流。
+- CI 跑插件自测；`claude plugin eval` 手跑，不堵合并。

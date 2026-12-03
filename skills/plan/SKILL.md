@@ -62,9 +62,9 @@ description: "Use when intent.md is approved, before code: turn it into an execu
 
 - [ ] 任务 1：...
   - 文件：`path`（新建/修改）
-  - 失败测试：`tests/test_x.py::test_...`
+  - 失败测试：`（测试名或路径；跟项目栈约定）`
   - 实现：...
-  - 验证：`...`
+  - 验证：`（AGENTS.md 中的测试/验证命令或本任务专用命令）`
   - 提交：`feat(x): ...`
 
 - [ ] 任务 2：...
