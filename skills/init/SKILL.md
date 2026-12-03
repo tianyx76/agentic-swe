@@ -1,14 +1,18 @@
 ---
 name: init
 description: "Use when a project has no agentic-swe workflow, or AGENTS.md/CLAUDE.md need merging (初始化工作流 / 迁移 CLAUDE.md / bootstrap). Use even if only a CLAUDE.md exists. Do not use once AGENTS.md + docs/workflow are healthy unless repairing templates. Scope: agentic-swe repositories only."
-allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" *)
+allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" *)
 ---
 
 # Init
 
-只新建缺失文件；已有文件保留，不覆盖、不备份（回滚靠 git）。已有指令文件由你合并重写。
+**由你（智能体）落盘**；确定性脚本只做验收，不替你拷文件。
 
-`python -I`：忽略用户 `PYTHONPATH` 等环境干扰，用隔离解释器跑本 skill 自带脚本（非项目业务代码）。
+规则：只新建缺失文件；已有文件保留，不覆盖、不备份（回滚靠 git）。已有指令文件由你合并重写。
+
+脚手架在插件根：`${CLAUDE_SKILL_DIR}/../../scaffold/`（即 `scaffold/{core,claude,cursor,verify,global}/`）。
+
+`python -I`：忽略用户 `PYTHONPATH` 等环境干扰，用隔离解释器跑本 skill 自带**检查**脚本。
 
 ## 1. 判断状态
 
@@ -20,52 +24,71 @@ allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" *)
 
 在别人的仓库里先问再写。
 
-## 2. 先问宿主适配层，再 dry-run，确认后 `--apply`
+## 2. 问清选项 → 列出计划 → 用户确认 → 你落盘 → 检查门禁
 
-先问用户要哪些适配层：`claude` / `cursor` / 只要核心（`agents`/`codex`）。再跑：
+先问用户要哪些适配层：`claude` / `cursor` / 只要核心（`agents`/`codex`）。以及是否 `--with-verify`、是否生成 `.gitignore`。
+
+默认只要核心（`agents`）；**不要**替用户默认塞 Claude/Cursor 文件。
+
+`--agents` / `--hosts` 选的是**生成哪些宿主适配文件**，不是 Claude frontmatter 的 `agent:`，也不是子代理。
+
+### 2.1 列出将创建的文件（检查脚本 --list）
 
 ```bash
-python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" --target <项目> --agents <选择> [--with-verify] [--with-gitignore] [--trust-venv]
-python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" --target <项目> --apply --agents <选择> [--with-verify] [--with-gitignore] [--trust-venv]
+python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" --target <项目> --list --agents <选择> [--with-verify] [--with-gitignore]
 ```
 
-`--agents`（别名 `--hosts`）选的是**生成哪些宿主适配文件**（Claude/Cursor/core），**不是** Claude Code 技能 frontmatter 里的 `agent:` 字段，也不是要启动的子代理。
+把清单给用户确认。未确认前不要写盘。
 
-不带 `--apply` 只列出将新建与已保留的文件；用户确认后才加 `--apply` 写盘。
+### 2.2 你落盘（禁止调用 init.py 做日常初始化）
 
-**分层生成**：
+对清单中**尚不存在**的路径：
 
-- 中性核心（始终）：`AGENTS.md`、`docs/workflow/progress.md`、`docs/workflow/feature_list.json`、`docs/workflow/HANDOFF.md`
-- `--agents claude`：`CLAUDE.md` + `.claude/settings.json`
-- `--agents cursor`：`.cursor/rules/agentic-swe.mdc`
-- `--agents agents` / `codex`：只要核心；`all` = claude+cursor
-- 技术栈命令由 recon 写入 `AGENTS.md`，不预置栈专属文件
-- `--with-verify`（可选增强）：生成 `scripts/verify.py`；仅 Claude 且带 verify 时才接 Stop hook。**验证真相源仍是 `AGENTS.md` 命令**
-- 没有 `.gitignore` 时先问用户；确认后加 `--with-gitignore`
-- 项目已有 `.venv` 且要用 venv 跑 hook 时，确认可信后加 `--trust-venv`
-- 已有 `scripts/verify.py` 与模板不一致时，不把 hook 指向它（可提示用户手工对齐或删后重跑 `--with-verify`）
+1. 从对应 `scaffold/` 层读模板（core 始终；claude/cursor/verify 按选项）。
+2. 替换 `AGENTS.md` 占位符：`{{PROJECT_NAME}}`、`{{DATE}}`、`{{INSTALL_CMD}}`、`{{TEST_CMD}}`、`{{LINT_CMD}}`、`{{TYPECHECK_CMD}}`、`{{VERIFY_CMD}}`（按项目栈探测命令；generic 可留空但须去掉 `{{…}}`）。
+3. 写入目标路径。已存在 → **跳过**。
+4. `--agents claude` 且无 `--with-verify`：写入的 `.claude/settings.json` **不要**含 Stop hook（可只留 permissions）。
+5. 已有 `scripts/verify.py` 与模板不一致时：不要把 hook 指过去。
+6. 已有 `.venv` 且要用其跑 hook：先征得 `--trust-venv` 等价确认。
 
-默认 `--agents agents`（只核心）；不要替用户默认塞 Claude/Cursor 文件。
+分层对照：
+
+- 核心：`AGENTS.md`、`docs/workflow/{progress,feature_list,HANDOFF}.md`
+- `claude`：`CLAUDE.md`（首行 `@AGENTS.md`）+ `.claude/settings.json`
+- `cursor`：`.cursor/rules/agentic-swe.mdc`
+- `with-verify`：`scripts/verify.py`、`scripts/check_feature_list.py`
+- `with-gitignore`：根 `.gitignore`（仅当项目还没有时）
+
+细节与栈探测见 [setup.md](references/setup.md)。
+
+### 2.3 检查门禁（必须）
+
+落盘或合并后**必须**跑通：
+
+```bash
+python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" --target <项目> --agents <选择> [--with-verify] [--with-gitignore]
+```
+
+失败则按 stderr 补齐/改占位符，再跑直到 `OK`。没有 check 绿灯，不准宣称 init 完成。
+
+全局层：`--global --list` / `--global`（写入 `~/.claude` 或 `CLAUDE_CONFIG_DIR`）。
 
 ## 3. 合并已有内容
 
-`init` 不覆盖已有文件。对每个已存在的 `AGENTS.md` / `CLAUDE.md`：
+对每个已存在的 `AGENTS.md` / `CLAUDE.md`：
 
-1. 读旧文件、插件根 `scaffold/{core,claude,cursor,verify}/` 模板，以及放错位置的文件（`.cursorrules`、根目录 `PROGRESS.md`、`HANDOFF.md`）。
+1. 读旧文件、`scaffold/{core,claude,cursor,verify}/`，以及放错位置的文件（`.cursorrules`、根目录 `PROGRESS.md`、`HANDOFF.md`）。
 2. 项目事实、命令、约定、陷阱、决策放进 `AGENTS.md`；Claude 专属留在 `CLAUDE.md`，首行保持 `@AGENTS.md`。
 3. 保留模板结构，吸收旧内容，去重、不丢条目。放错位置的内容搬到规范路径，原文件留一行指针。
-4. 重写前确认 git 工作区干净；不生成 `.bak`。合并后说明哪些内容放在哪里。
-5. 旧 `docs/workflow/session-handoff.md`（或根目录同名）：把仍有效的任务接力内容迁入 `docs/workflow/HANDOFF.md`（整份覆盖，`status` 按是否仍活跃），progress「当前交接」对齐；然后删除旧文件。历史流水仍进 `progress.md` 会话日志。
-6. **升级 `evidence`**：若旧 `feature_list` 里 `evidence` 仍是字符串，改为数组（未完成用 `[]`；已完成拆成 `[{cmd, result, date}]`），再跑 `scripts/check_feature_list.py`（若有）。
-7. **规格文件改名**：若仍有 `docs/specs/**/intent.md`，重命名为同目录 `spec.md`；`feature_list` 字段 `intent` 改为 `spec`（路径一并更新）。
+4. 重写前确认 git 工作区干净；不生成 `.bak`。
+5. 旧 `session-handoff.md` → 迁入 `docs/workflow/HANDOFF.md` 后删除旧文件。
+6. **升级 `evidence`**：字符串改为数组；再跑项目内 `scripts/check_feature_list.py`（若有）。
+7. **规格改名**：`intent.md` → `spec.md`；`feature_list` 字段 `intent` → `spec`。
+8. 合并后再跑 **§2.3 检查门禁**。
 
 ## 4. 生成后
 
-1. 填 `AGENTS.md` 的命令、约定、陷阱、决策。
-2. 按栈安装依赖（见 `AGENTS.md`）。
-3. 跑 `AGENTS.md` 轻量基线（或已足够轻的完整验证），必须通过；若有可选 `scripts/verify.py` 可作增强，不能替代 AGENTS。
+1. 填 `AGENTS.md` 的命令、约定、陷阱、决策（占位符必须已清空）。
+2. 按栈安装依赖。
+3. 跑 `AGENTS.md` 轻量基线；可选 `scripts/verify.py` 不能替代 AGENTS。
 4. 没有 git 的项目先 `git init` 并做基线提交。
-
-## 参考
-
-细节见 [setup.md](references/setup.md)。

@@ -155,12 +155,49 @@ def test_repo_hygiene_files():
 
 def test_skill_scripts_use_skill_dir():
     text = (SKILL / "skills" / "init" / "SKILL.md").read_text(encoding="utf-8")
-    assert "${CLAUDE_SKILL_DIR}/scripts/init.py" in text
+    assert "${CLAUDE_SKILL_DIR}/scripts/check_init.py" in text
     assert (
-        'allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" *)'
+        'allowed-tools: Bash(python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" *)'
         in text
     )
+    assert "禁止调用 init.py" in text
     assert "python -I" in text and "PYTHONPATH" in text
+
+
+def test_check_init_passes_after_apply(tmp_path):
+    assert run_init(tmp_path, extra=["--agents", "claude", "--with-verify"]).returncode == 0
+    check = SKILL / "skills" / "init" / "scripts" / "check_init.py"
+    r = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(check),
+            "--target",
+            str(tmp_path),
+            "--agents",
+            "claude",
+            "--with-verify",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert r.returncode == 0, r.stderr
+    assert "OK" in r.stdout
+
+
+def test_check_init_fails_when_missing(tmp_path):
+    check = SKILL / "skills" / "init" / "scripts" / "check_init.py"
+    r = subprocess.run(
+        [sys.executable, "-I", str(check), "--target", str(tmp_path), "--agents", "agents"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert r.returncode == 1
+    assert "missing:" in r.stderr
 
 
 def test_metadata_has_no_template_placeholders():

@@ -4,12 +4,10 @@
 只新建缺失文件；已存在的一律保留，不覆盖、不备份。
 已有指令文件由 agent 按 SKILL.md 的“已有内容合并”改写。
 
-脚手架在插件根 `scaffold/`（不放进 skill 目录，保持 skills 浅层）：
-- core/     中性核心
-- claude/   --agents claude
-- cursor/   --agents cursor
-- verify/   --with-verify
-- global/   --global
+脚手架在插件根 `scaffold/`（不放进 skill 目录，保持 skills 浅层）。
+
+正常流程：智能体按 SKILL 从 scaffold 落盘，再用 check_init.py 验收。
+本文件仅供 pytest / 紧急机械落盘；不要作为日常 init 入口。
 """
 
 from __future__ import annotations
@@ -177,6 +175,135 @@ def parse_agents(raw: str) -> set[str]:
     unknown = values - {"claude", "cursor"}
     if unknown:
         raise SystemExit(f"unknown --agents value: {', '.join(sorted(unknown))}")
+    return values
+
+
+def iter_layer_relpaths(source: Path, *, with_gitignore: bool) -> list[str]:
+    """列出某一脚手架层将落盘的相对路径。"""
+    out: list[str] = []
+    if not source.is_dir():
+        return out
+    for src in sorted(source.rglob("*")):
+        if not src.is_file():
+            continue
+        rel = src.relative_to(source)
+        if (
+            any(part in IGNORED_DIRS for part in rel.parts)
+            or src.suffix == ".pyc"
+            or ".bak." in src.name
+            or (rel.name == ".gitignore" and not with_gitignore)
+        ):
+            continue
+        out.append(rel.as_posix())
+    return out
+
+
+def expected_project_relpaths(
+    agents: set[str],
+    *,
+    with_verify: bool,
+    with_gitignore: bool,
+) -> list[str]:
+    """按选项汇总项目级应存在的相对路径（去重保序）。"""
+    layers = [CORE_TEMPLATE]
+    if "claude" in agents:
+        layers.append(CLAUDE_TEMPLATE)
+    if "cursor" in agents:
+        layers.append(CURSOR_TEMPLATE)
+    if with_verify:
+        layers.append(VERIFY_TEMPLATE)
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for layer in layers:
+        for rel in iter_layer_relpaths(layer, with_gitignore=with_gitignore):
+            if rel not in seen:
+                seen.add(rel)
+                ordered.append(rel)
+    return ordered
+
+
+def expected_global_relpaths() -> list[str]:
+    """全局层应存在的相对路径（相对 CLAUDE_CONFIG_DIR）。"""
+    return iter_layer_relpaths(GLOBAL_TEMPLATE, with_gitignore=True)
+
+
+def validate_feature_list_file(path: Path) -> list[str]:
+    """校验 feature_list.json；返回错误文案列表。"""
+    checker = VERIFY_TEMPLATE / "scripts" / "check_feature_list.py"
+    if not checker.is_file():
+        return [f"missing checker template: {checker}"]
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"feature_list.json: {exc}"]
+    spec = importlib_util_spec(checker)
+    mod = load_module(spec, "check_feature_list")
+    errs = mod.validate_feature_list(data)
+    return [f"feature_list.json: {e}" for e in errs]
+
+
+def importlib_util_spec(path: Path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load {path}")
+    return spec
+
+
+def load_module(spec, name: str):
+    import importlib.util
+
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def check_project(
+    target: Path,
+    agents: set[str],
+    *,
+    with_verify: bool,
+    with_gitignore: bool,
+) -> list[str]:
+    """验收项目 init 结果；空列表表示通过。"""
+    errors: list[str] = []
+    for rel in expected_project_relpaths(
+        agents, with_verify=with_verify, with_gitignore=with_gitignore
+    ):
+        if not (target / rel).is_file():
+            errors.append(f"missing: {rel}")
+    agents_md = target / "AGENTS.md"
+    if agents_md.is_file():
+        text = agents_md.read_text(encoding="utf-8")
+        if "{{" in text:
+            errors.append("AGENTS.md: 仍有未替换占位符 {{…}}")
+    fl = target / "docs" / "workflow" / "feature_list.json"
+    if fl.is_file():
+        errors.extend(validate_feature_list_file(fl))
+    if "claude" in agents:
+        claude = target / "CLAUDE.md"
+        if claude.is_file():
+            first = claude.read_text(encoding="utf-8").lstrip().splitlines()[:1]
+            if not first or not first[0].startswith("@AGENTS.md"):
+                errors.append("CLAUDE.md: 首行须为 @AGENTS.md")
+        settings = target / ".claude" / "settings.json"
+        if settings.is_file():
+            try:
+                json.loads(settings.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                errors.append(f".claude/settings.json: {exc}")
+    return errors
+
+
+def check_global(config: Path) -> list[str]:
+    """验收全局层；空列表表示通过。"""
+    errors: list[str] = []
+    for rel in expected_global_relpaths():
+        if not (config / rel).is_file():
+            errors.append(f"missing: {rel}")
+    return errors
     return values
 
 
