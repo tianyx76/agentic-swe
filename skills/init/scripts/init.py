@@ -304,7 +304,6 @@ def check_global(config: Path) -> list[str]:
         if not (config / rel).is_file():
             errors.append(f"missing: {rel}")
     return errors
-    return values
 
 
 def merge_actions(

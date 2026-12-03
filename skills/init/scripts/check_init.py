@@ -17,7 +17,7 @@ _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
-import init as scaffold  # noqa: E402
+scaffold = __import__("init")
 
 
 def main(argv: list[str] | None = None) -> int:
