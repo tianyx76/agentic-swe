@@ -34,7 +34,7 @@ description: "Use when a bug, test failure, unexpected behavior, or red baseline
 
 1. **先写能复现 bug 的失败测试**，确认它在修复前失败。
 2. 做最小修复，让测试通过。
-3. 跑相关测试与完整验证链。
+3. 先跑相关测试；修好后再按需跑完整验证（勿一上来全量重扫）。
 4. 如果同类 bug 可能出现，补防御或注释；不要过度设计。
 5. 把根因与教训写进 `docs/workflow/progress.md` 的会话日志（只追加）。
 

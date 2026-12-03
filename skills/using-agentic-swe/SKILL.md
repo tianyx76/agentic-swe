@@ -10,18 +10,18 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 ## 铁律
 
 1. 动手前先判断情境，调用对应 skill；不要靠记忆临时发挥。
-2. 完成 = 证据：没有跑验证并贴输出，不说完成。
+2. 完成 = 证据：没有跑验证并贴输出，不说完成。验证宜轻：开工用轻量基线；任务中跑相关测试；`done`/`review`/PR 前再跑 `AGENTS.md`「完整验证」（该命令本身也须可日常跑）。
 3. 实现者不批准自己的代码。
 4. 历史只追加：`docs/workflow/` 的会话日志不能重写已有条目。
 5. 先判断项目状态：没有 `AGENTS.md` 就先 `init`，不要直接改业务代码。
 
 ## 启动检查（每个会改代码或改 feature 状态的技能开头必须先做）
 
-1. 跑 `AGENTS.md` 完整验证。
+1. 跑 `AGENTS.md` **轻量基线**（测试/smoke；勿默认过重全量）。
 2. **若失败（红灯）：只许调用 `debug` / 修到绿。禁止 `spec` / `plan` / `execute`，禁止推进或切换 `feature_list` 的 `active_id`，禁止开新功能。**
 3. 读 `docs/workflow/progress.md` 与 `docs/workflow/feature_list.json`。
 4. 断言：`status=in-progress` 至多 1 条，且与 `active_id` 一致（或二者皆空）。不一致先对齐再干活。
-5. 收工前 progress 必须能回答三件事：当前 `active_id`（或 null）、验证绿/红、下一步一句。
+5. 收工前 progress 必须能回答三件事：当前 `active_id`（或 null）、验证绿/红、下一步一句。结案 / PR 前再跑完整验证。
 
 红灯与边缘情境速查见 `references/startup.md`；evidence 形状见 `references/evidence.md`（需要时再读）。**启动检查以本节编号列表为准**，勿与 references 各写一套互相漂移。
 
@@ -30,7 +30,7 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 | 情境 | skill |
 |---|---|
 | 新项目、没有工作流、旧 CLAUDE.md 要迁移 | `init` |
-| L1：易反转、爆炸半径小、验证明确，且用户确认可直做（不看文件数） | 直接改 + 按 `AGENTS.md` 验证（可不进 feature_list；不跑 spec/plan） |
+| L1：易反转、爆炸半径小、验证明确，且用户确认可直做（不看文件数） | 直接改 + 相关验证（可不进 feature_list；不跑 spec/plan） |
 | 要加功能/改行为，跨文件或有验收标准 | `spec`（须绿灯） |
 | `spec.md` 已批准 | `plan`（须绿灯） |
 | 有批准的 `plan.md`，开始写代码或续做任务 | `execute`（须绿灯） |
@@ -58,4 +58,4 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 
 ## 收尾
 
-每个任务结束：更新 `docs/workflow/progress.md` 的当前状态（Active Feature / 验证结果 / 下一步），并在会话日志追加一条。提交前在 `execute` / `review` 里跑完整验证。仅当用户显式要求交接时覆盖 `HANDOFF.md`；关闭交接时标 `status: closed`（保留正文直至下次覆盖）。
+每个任务结束：更新 `docs/workflow/progress.md` 的当前状态（Active Feature / 验证结果 / 下一步），并在会话日志追加一条。任务中用相关测试；提交前在 `execute` / `review` 跑完整验证。仅当用户显式要求交接时覆盖 `HANDOFF.md`；关闭交接时标 `status: closed`（保留正文直至下次覆盖）。

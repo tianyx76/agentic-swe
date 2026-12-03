@@ -63,7 +63,7 @@ python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" --target <项目> --apply --agen
 
 1. 填 `AGENTS.md` 的命令、约定、陷阱、决策。
 2. 按栈安装依赖（见 `AGENTS.md`）。
-3. 跑 `AGENTS.md` 里的完整验证命令，基线必须通过；若有可选 `scripts/verify.py` 可作增强，不能替代 AGENTS。
+3. 跑 `AGENTS.md` 轻量基线（或已足够轻的完整验证），必须通过；若有可选 `scripts/verify.py` 可作增强，不能替代 AGENTS。
 4. 没有 git 的项目先 `git init` 并做基线提交。
 
 ## 参考

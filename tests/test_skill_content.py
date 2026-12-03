@@ -121,6 +121,13 @@ def test_agents_lane_by_consequence_not_file_count():
     assert "可逆性" in text and "爆炸半径" in text and "验证强度" in text
 
 
+def test_agents_verification_stays_light():
+    text = (CORE / "AGENTS.md").read_text(encoding="utf-8")
+    assert "验证宜轻" in text
+    assert "轻量基线" in text
+    assert "验证分层" in text
+
+
 def test_agents_template_matches_workflow():
     text = (CORE / "AGENTS.md").read_text(encoding="utf-8")
     assert "只许修到绿" in text
