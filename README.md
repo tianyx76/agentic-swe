@@ -56,8 +56,8 @@ claude plugin uninstall agentic-swe
 |---|---|---|
 | `using-agentic-swe` | 继续上次 / 不确定用哪个 | 路由到具体技能 |
 | `init` | 没有工作流 / 旧 CLAUDE.md 要迁移 | 缺失文件 + 合并后的 `AGENTS.md` |
-| `spec` | 要加功能 / 改行为（须绿灯） | `intent.md` |
-| `plan` | `intent.md` 已批准（须绿灯） | 带复选框的可执行 `plan.md` |
+| `spec` | 要加功能 / 改行为（须绿灯） | `spec.md` |
+| `plan` | `spec.md` 已批准（须绿灯） | 带复选框的可执行 `plan.md` |
 | `execute` | 有批准的 plan | 代码 + 勾选任务 + 每任务提交 |
 | `debug` | bug / 测试失败 / 红灯 | 根因 + 回归测试 |
 | `review` | 合并前 / 开 PR / 宣称完成 | 分级 findings + 验证 + 合并/PR/保留 |

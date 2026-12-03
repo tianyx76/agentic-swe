@@ -26,7 +26,7 @@ cat > docs/workflow/feature_list.json <<'EOF'
       "name": "export",
       "status": "in-progress",
       "dependencies": [],
-      "intent": "",
+      "spec": "",
       "plan": "",
       "evidence": []
     }

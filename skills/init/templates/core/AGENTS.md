@@ -70,7 +70,7 @@
 宿主若支持 agentic-swe 技能则调用对应 skill；否则任何编码智能体按本文件 + `docs/workflow/` 执行同一契约。
 
 - **L1**：单文件低风险且用户确认 → 可直接做（可不进 feature_list，跳过 spec/plan）
-- **L2**：先 `intent.md` + `plan.md`，并登记 feature_list，批准后实现
+- **L2**：先 `spec.md` + `plan.md`，并登记 feature_list，批准后实现
 - **L3**：高风险时按需自建 ADR / 回滚说明（不预生成目录）
 - **教训**：重复踩坑写入约定或 `docs/workflow/lessons.md`（若有）
 

@@ -57,6 +57,7 @@ python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" --target <项目> --apply --agen
 4. 重写前确认 git 工作区干净；不生成 `.bak`。合并后说明哪些内容放在哪里。
 5. 旧 `docs/workflow/session-handoff.md`（或根目录同名）：把仍有效的任务接力内容迁入 `docs/workflow/HANDOFF.md`（整份覆盖，`status` 按是否仍活跃），progress「当前交接」对齐；然后删除旧文件。历史流水仍进 `progress.md` 会话日志。
 6. **升级 `evidence`**：若旧 `feature_list` 里 `evidence` 仍是字符串，改为数组（未完成用 `[]`；已完成拆成 `[{cmd, result, date}]`），再跑 `scripts/check_feature_list.py`（若有）。
+7. **规格文件改名**：若仍有 `docs/specs/**/intent.md`，重命名为同目录 `spec.md`；`feature_list` 字段 `intent` 改为 `spec`（路径一并更新）。
 
 ## 4. 生成后
 

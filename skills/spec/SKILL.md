@@ -5,7 +5,7 @@ description: "Use when the user asks for a feature or behavior change spanning f
 
 # Spec
 
-先想清楚，再写代码。本 skill 只产出 `intent.md` 并登记 `feature_list`，不写 plan、不改源码。
+先想清楚，再写代码。本 skill 只产出 `spec.md` 并登记 `feature_list`，不写 plan、不改源码。
 
 ## 0. 启动检查
 
@@ -30,11 +30,11 @@ description: "Use when the user asks for a feature or behavior change spanning f
 判定：跨文件且有验收标准 → 至少 L2；命中高风险面 → L3；不清向上取一档。
 L1 就告诉用户“直接做，不需要规格”，然后停止（可不改 feature_list；由用户确认后跳过 plan，改完按 AGENTS 验证）。
 
-用户不愿继续访谈或只给一句话时：用代码/文档能推断的写一版「待确认」intent（开放问题列满），标状态待批准；**仍须用户确认后才能 plan**，不要擅自实现。
+用户不愿继续访谈或只给一句话时：用代码/文档能推断的写一版「待确认」spec（开放问题列满），标状态待批准；**仍须用户确认后才能 plan**，不要擅自实现。
 
-## 3. 写 intent.md 并登记 feature
+## 3. 写 spec.md 并登记 feature
 
-路径：`docs/specs/YYYY-MM-DD-<slug>/intent.md`。
+路径：`docs/specs/YYYY-MM-DD-<slug>/spec.md`。
 
 ```markdown
 # <标题>
@@ -59,7 +59,7 @@ L1 就告诉用户“直接做，不需要规格”，然后停止（可不改 f
 - `name` / 简述
 - `status`：`not-started`
 - `dependencies`：已有前置 id 列表
-- `intent`：指向本 intent 路径
+- `spec`：指向本 `spec.md` 路径
 - `plan`：`""`
 - `evidence`：`[]`
 

@@ -53,6 +53,15 @@ def test_spec_registers_empty_evidence_array():
     text = _skill("spec")
     assert "`evidence`：`[]`" in text
     assert "不要**设置 `active_id`" in text
+    assert "spec.md" in text
+    assert "intent.md" not in text
+    assert "`spec`：" in text or "`spec`:" in text
+
+
+def test_plan_reads_spec_md():
+    text = _skill("plan")
+    assert "spec.md" in text
+    assert "intent.md" not in text
 
 
 def test_plan_allows_no_automated_tests():

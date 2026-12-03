@@ -79,7 +79,7 @@ def test_feature_list_schema():
     assert data["active_id"] is None
     assert len(data["features"]) >= 1
     item = data["features"][0]
-    for key in ("id", "name", "status", "dependencies", "intent", "plan", "evidence"):
+    for key in ("id", "name", "status", "dependencies", "spec", "plan", "evidence"):
         assert key in item, key
     assert item["status"] == "not-started"
     assert isinstance(item["evidence"], list)

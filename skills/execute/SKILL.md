@@ -14,7 +14,7 @@ description: "Use when an approved plan.md exists and implementation should star
 ## 0. 准备
 
 1. 先做 `using-agentic-swe` 的「启动检查」。**失败则只修到绿，禁止开新功能或切换 `active_id`；改走 `debug`。**
-2. 读 `plan.md`、`intent.md`、`docs/workflow/feature_list.json`；冲突以 intent 为准。
+2. 读 `plan.md`、`spec.md`、`docs/workflow/feature_list.json`；冲突以 spec 为准。
 3. 将本功能设为唯一进行中：`active_id = feature_id`，该项 `status = in-progress`。若已有其它 `in-progress`：先收尾，或标 `blocked`（外等/冲突暂停）并保证至多一个 `in-progress` 对应 `active_id`。评审未过不要用 `blocked` 代替，应保持 `in-progress`。
 4. 确认工作区干净；在 `feat/<slug>` 或 `fix/<slug>` 分支上工作。不要在 main/master 上直接实现，除非用户明确同意。
 5. 需要隔离时用 git worktree；不需要就留在当前分支。

@@ -32,7 +32,7 @@ description: "Use when starting work in an agentic-swe repo (AGENTS.md present) 
 | 新项目、没有工作流、旧 CLAUDE.md 要迁移 | `init` |
 | L1：单文件、低风险、用户确认可直做 | 直接改 + 按 `AGENTS.md` 验证（可不进 feature_list；不跑 spec/plan） |
 | 要加功能/改行为，跨文件或有验收标准 | `spec`（须绿灯） |
-| `intent.md` 已批准 | `plan`（须绿灯） |
+| `spec.md` 已批准 | `plan`（须绿灯） |
 | 有批准的 `plan.md`，开始写代码或续做任务 | `execute`（须绿灯） |
 | bug、测试失败、异常行为、基线红灯 | `debug` |
 | 开 PR / 宣称完成 / 能不能合并 / 合并前 | `review`（含验证 + 合并/PR/保留；不要用 execute 代替） |

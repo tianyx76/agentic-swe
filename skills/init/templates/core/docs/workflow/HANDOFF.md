@@ -6,7 +6,7 @@
 - 写于：
 - From → To：
 - 目的：续做 | 仅评审 | 仅修红 | 其它
-- 权威：active_id / intent / plan（路径）
+- 权威：active_id / spec / plan（路径）
 - Git：分支 · HEAD SHA · 工作区（干净 / 未提交路径）
 - status: closed
 - 过期：被更新取代 | 合并后作废 | 手动关闭

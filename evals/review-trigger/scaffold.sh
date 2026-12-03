@@ -26,7 +26,7 @@ cat > docs/workflow/feature_list.json <<'EOF'
       "name": "export csv",
       "status": "in-progress",
       "dependencies": [],
-      "intent": "docs/specs/2026-12-02-export/intent.md",
+      "spec": "docs/specs/2026-12-02-export/spec.md",
       "plan": "docs/specs/2026-12-02-export/plan.md",
       "evidence": [
         {"cmd": "npm test", "result": "exit 0", "date": "2026-12-02"}
@@ -35,7 +35,7 @@ cat > docs/workflow/feature_list.json <<'EOF'
   ]
 }
 EOF
-cat > docs/specs/2026-12-02-export/intent.md <<'EOF'
+cat > docs/specs/2026-12-02-export/spec.md <<'EOF'
 # Export CSV
 - feature_id：feat-001
 EOF
