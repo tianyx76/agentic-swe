@@ -8,7 +8,7 @@
 |---|---|---|
 | **L1 小改/bug** | 单文件、低风险、无接口变化 | 直接做；bug 先走 `agentic-swe:debug`；在 `execute` / `review` 里跑完整验证；`/commit` |
 | **L2 功能** | 跨文件、有验收标准 | `agentic-swe:spec` → `agentic-swe:plan` → 批准 → `agentic-swe:execute` → `agentic-swe:review` |
-| **L3 高风险** | 认证 / 支付 / 个人数据 / 对外接口 / 迁移 / 依赖大版本 | L2 + ADR + 回滚演练 + 手工审计/发版 |
+| **L3 高风险** | 认证 / 支付 / 个人数据 / 对外接口 / 迁移 / 依赖大版本 | L2 + ADR + 回滚演练 + 手工审计 |
 
 `/feature-dev` 不是入口，只是可选的代码库深挖工具；它消费 `agentic-swe:spec` 的产物，不重复写规格。
 功能请求一律从 `agentic-swe:spec` 开始；不要直接跳到实现。

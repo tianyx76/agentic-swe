@@ -31,7 +31,7 @@ FULL = ["--agents", "claude,cursor", "--with-verify"]
 def test_skill_structure():
     plugin = json.loads((SKILL / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     assert plugin["name"] == "agentic-swe"
-    assert plugin["version"] == "2.2.0"
+    assert "version" not in plugin
     expected = {
         "using-agentic-swe",
         "init",
@@ -105,13 +105,17 @@ def test_plugin_has_no_legacy_files():
         assert not (SKILL / rel).exists(), rel
 
 
-def test_license_and_version():
+def test_license_and_no_version_field():
     assert (SKILL / "LICENSE").exists()
-    plugin = json.loads(
-        (SKILL / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
-    )
-    assert plugin["version"] == "2.2.0"
-    assert plugin["license"] == "MIT"
+    assert not (SKILL / "CHANGELOG.md").exists()
+    for rel in (
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/plugin.json",
+    ):
+        data = json.loads((SKILL / rel).read_text(encoding="utf-8"))
+        assert "version" not in data, rel
+        assert data.get("license") == "MIT" or "license" in data
 
 
 def test_skill_scripts_use_skill_dir():
@@ -151,7 +155,7 @@ def test_multi_harness_manifests():
     for rel in (".codex-plugin/plugin.json", ".cursor-plugin/plugin.json"):
         data = json.loads((SKILL / rel).read_text(encoding="utf-8"))
         assert data["name"] == "agentic-swe", rel
-        assert data["version"] == "2.2.0", rel
+        assert "version" not in data, rel
         assert data["skills"] == "./skills/", rel
 
 

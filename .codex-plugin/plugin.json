@@ -1,6 +1,5 @@
 {
   "name": "agentic-swe",
-  "version": "2.2.0",
   "description": "软件工程工作流 + 项目管理（脚手架与技能，非运行时）",
   "author": {
     "name": "tian"

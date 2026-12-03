@@ -33,8 +33,6 @@ claude plugin update agentic-swe
 claude plugin uninstall agentic-swe
 ```
 
-不以 semver / tag / CHANGELOG 做发版管理；`main` 即当前内容。
-
 ## 7 个技能
 
 | 技能 | 触发 | 产出 |
@@ -100,4 +98,3 @@ python -I scripts/verify.py
 - 本机 `claude plugin eval` 对部分 case 可能报 `unrecognized_model`；scaffold 注入以实际 harness 为准。
 - 插件技能主体面向 Claude Code；Codex/Cursor 主要通过 `AGENTS.md`（及可选 Cursor 规则）使用。
 - CI 跑 pytest（含 `feature_list` 纪律）；`claude plugin eval` 手跑，不堵合并。
-- 不做版本发布管理（无 CHANGELOG / 无 release tag）；清单里的 `version` 字段仅满足宿主元数据。

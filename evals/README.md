@@ -35,7 +35,7 @@ claude plugin eval agentic-swe@tian-tools --case init-node --runs 1 --ablation n
 
 改 description 后优先：`bootstrap-entry`、`spec-trigger`、`debug-trigger`、`redlight-no-spec`、`review-trigger`。
 
-CI **不**跑 `claude plugin eval`。不维护版本 tag / CHANGELOG。
+CI **不**跑 `claude plugin eval`。
 
 ## 环境注意
 
