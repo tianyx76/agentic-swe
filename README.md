@@ -72,7 +72,7 @@ claude plugin uninstall agentic-swe
 # 或（任意宿主）：python -I <skill>/scripts/init.py --target <项目> --apply --agents agents
 ```
 
-分层生成（模板在 `skills/init/templates/{core,claude,cursor,verify,global}/`）：
+分层生成（脚手架在插件根 `scaffold/{core,claude,cursor,verify,global}/`；skill 目录保持浅层）：
 
 ```
 core/（始终）

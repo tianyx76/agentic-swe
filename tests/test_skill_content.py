@@ -5,7 +5,7 @@ from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
 SKILLS = SKILL / "skills"
-CORE = SKILLS / "init" / "templates" / "core"
+CORE = SKILL / "scaffold" / "core"
 
 
 def _skill(name: str) -> str:
@@ -177,7 +177,7 @@ def test_feature_list_evidence_is_array():
 
 
 def test_claude_template_lists_entry_skills():
-    text = (SKILLS / "init" / "templates" / "claude" / "CLAUDE.md").read_text(
+    text = (SKILL / "scaffold" / "claude" / "CLAUDE.md").read_text(
         encoding="utf-8"
     )
     assert "using-agentic-swe" in text

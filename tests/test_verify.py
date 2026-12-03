@@ -3,14 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERIFY_DIR = (
-    Path(__file__).resolve().parents[1]
-    / "skills"
-    / "init"
-    / "templates"
-    / "verify"
-    / "scripts"
-)
+VERIFY_DIR = Path(__file__).resolve().parents[1] / "scaffold" / "verify" / "scripts"
 TEMPLATE = VERIFY_DIR / "verify.py"
 CHECKER = VERIFY_DIR / "check_feature_list.py"
 

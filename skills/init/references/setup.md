@@ -6,7 +6,7 @@
 python -I <本 skill 目录>/scripts/init.py --target <项目路径> [--apply] [--agents claude,cursor,agents,codex,all] [--with-verify] [--with-gitignore] [--trust-venv]
 ```
 
-模板目录：`skills/init/templates/{core,claude,cursor,verify,global}/`。
+脚手架目录（插件根，非 skill 内）：`scaffold/{core,claude,cursor,verify,global}/`。
 
 ```
 core/（始终）→ AGENTS.md、progress.md、feature_list.json、HANDOFF.md

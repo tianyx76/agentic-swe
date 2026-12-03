@@ -4,7 +4,7 @@
 只新建缺失文件；已存在的一律保留，不覆盖、不备份。
 已有指令文件由 agent 按 SKILL.md 的“已有内容合并”改写。
 
-模板分层（skills/init/templates/）：
+脚手架在插件根 `scaffold/`（不放进 skill 目录，保持 skills 浅层）：
 - core/     中性核心
 - claude/   --agents claude
 - cursor/   --agents cursor
@@ -21,13 +21,15 @@ import sys
 from datetime import date
 from pathlib import Path
 
+# skills/init/scripts/init.py → 插件根
+PLUGIN_ROOT = Path(__file__).resolve().parents[3]
 SKILL_ROOT = Path(__file__).resolve().parents[1]
-TEMPLATES = SKILL_ROOT / "templates"
-CORE_TEMPLATE = TEMPLATES / "core"
-CLAUDE_TEMPLATE = TEMPLATES / "claude"
-CURSOR_TEMPLATE = TEMPLATES / "cursor"
-VERIFY_TEMPLATE = TEMPLATES / "verify"
-GLOBAL_TEMPLATE = TEMPLATES / "global"
+SCAFFOLD = PLUGIN_ROOT / "scaffold"
+CORE_TEMPLATE = SCAFFOLD / "core"
+CLAUDE_TEMPLATE = SCAFFOLD / "claude"
+CURSOR_TEMPLATE = SCAFFOLD / "cursor"
+VERIFY_TEMPLATE = SCAFFOLD / "verify"
+GLOBAL_TEMPLATE = SCAFFOLD / "global"
 EXECUTABLES = {"verify.py"}
 HOOK_TARGETS = {"verify.py": "scripts/verify.py"}
 IGNORED_DIRS = {"__pycache__", ".pytest_cache"}

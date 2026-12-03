@@ -51,7 +51,7 @@ python -I "${CLAUDE_SKILL_DIR}/scripts/init.py" --target <项目> --apply --agen
 
 `init` 不覆盖已有文件。对每个已存在的 `AGENTS.md` / `CLAUDE.md`：
 
-1. 读旧文件、本 skill 的 `templates/{core,claude,cursor,verify}/` 模板，以及放错位置的文件（`.cursorrules`、根目录 `PROGRESS.md`、`HANDOFF.md`）。
+1. 读旧文件、插件根 `scaffold/{core,claude,cursor,verify}/` 模板，以及放错位置的文件（`.cursorrules`、根目录 `PROGRESS.md`、`HANDOFF.md`）。
 2. 项目事实、命令、约定、陷阱、决策放进 `AGENTS.md`；Claude 专属留在 `CLAUDE.md`，首行保持 `@AGENTS.md`。
 3. 保留模板结构，吸收旧内容，去重、不丢条目。放错位置的内容搬到规范路径，原文件留一行指针。
 4. 重写前确认 git 工作区干净；不生成 `.bak`。合并后说明哪些内容放在哪里。

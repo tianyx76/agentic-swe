@@ -1,14 +1,14 @@
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / "skills" / "init" / "templates"
+ROOT = Path(__file__).resolve().parents[1] / "scaffold"
 CORE = ROOT / "core"
 CLAUDE = ROOT / "claude"
 CURSOR = ROOT / "cursor"
 VERIFY = ROOT / "verify"
 
 
-def test_layered_template_layout():
+def test_scaffold_layout():
     for rel in [
         "core/AGENTS.md",
         "core/.gitignore",
@@ -24,6 +24,7 @@ def test_layered_template_layout():
     ]:
         assert (ROOT / rel).exists(), rel
     assert not (ROOT / "project").exists()
+    assert ROOT.name == "scaffold"
 
 
 def test_skill_references_exist():

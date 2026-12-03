@@ -1,12 +1,6 @@
 from pathlib import Path
 
-G = (
-    Path(__file__).resolve().parents[1]
-    / "skills"
-    / "init"
-    / "templates"
-    / "global"
-)
+G = Path(__file__).resolve().parents[1] / "scaffold" / "global"
 
 
 def test_claude_md_has_lanes_and_entries():

@@ -5,15 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = (
-    ROOT
-    / "skills"
-    / "init"
-    / "templates"
-    / "verify"
-    / "scripts"
-    / "check_feature_list.py"
-)
+SCRIPT = ROOT / "scaffold" / "verify" / "scripts" / "check_feature_list.py"
 
 
 def load_mod():
@@ -27,16 +19,9 @@ def load_mod():
 def test_template_feature_list_passes():
     mod = load_mod()
     data = json.loads(
-        (
-            ROOT
-            / "skills"
-            / "init"
-            / "templates"
-            / "core"
-            / "docs"
-            / "workflow"
-            / "feature_list.json"
-        ).read_text(encoding="utf-8")
+        (ROOT / "scaffold" / "core" / "docs" / "workflow" / "feature_list.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert mod.validate_feature_list(data) == []
 

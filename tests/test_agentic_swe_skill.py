@@ -28,6 +28,20 @@ def run_init(proj: Path, extra=(), env=None, apply=True):
 FULL = ["--agents", "claude,cursor", "--with-verify"]
 
 
+def test_skills_stay_shallow():
+    """对齐 skill 最佳实践：skills/ 下文件深度 ≤2（name/file 或 name/subdir/file）。"""
+    skills_dir = SKILL / "skills"
+    assert not (skills_dir / "init" / "templates").exists()
+    assert (SKILL / "scaffold" / "core" / "AGENTS.md").is_file()
+    max_depth = 0
+    for path in skills_dir.rglob("*"):
+        if not path.is_file() or "__pycache__" in path.parts:
+            continue
+        rel = path.relative_to(skills_dir)
+        max_depth = max(max_depth, len(rel.parts) - 1)
+    assert max_depth <= 2, max_depth
+
+
 def test_skill_structure():
     plugin = json.loads((SKILL / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     assert plugin["name"] == "agentic-swe"
@@ -51,10 +65,10 @@ def test_skill_structure():
         assert f"name: {path.parent.name}" in head, path
         assert "description:" in head, path
     assert "{{PROJECT_NAME}}" in (
-        skills_dir / "init" / "templates" / "core" / "AGENTS.md"
+        SKILL / "scaffold" / "core" / "AGENTS.md"
     ).read_text(encoding="utf-8")
     assert "agentic-swe:spec" in (
-        skills_dir / "init" / "templates" / "global" / "CLAUDE.md"
+        SKILL / "scaffold" / "global" / "CLAUDE.md"
     ).read_text(encoding="utf-8")
 
 
