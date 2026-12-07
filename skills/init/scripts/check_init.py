@@ -340,9 +340,9 @@ def check_project(
     if "claude" in agents:
         claude = target / "CLAUDE.md"
         if claude.is_file():
-            first = claude.read_text(encoding="utf-8").lstrip().splitlines()[:1]
-            if not first or not first[0].startswith("@AGENTS.md"):
-                errors.append("CLAUDE.md: 首行须为 @AGENTS.md")
+            body = claude.read_text(encoding="utf-8")
+            if "AGENTS.md" not in body:
+                errors.append("CLAUDE.md: 须指向 AGENTS.md")
         settings = target / ".claude" / "settings.json"
         if settings.is_file():
             try:
@@ -642,12 +642,12 @@ def init_project(
         if want_claude:
             print(
                 "提示：检测到旧版 CLAUDE.md：已保留，不备份。"
-                "请把已有内容并入 AGENTS.md，再把 CLAUDE.md 改写为 @AGENTS.md 导入层。"
+                "请把已有内容并入 AGENTS.md，再把 CLAUDE.md 改写为：项目规则在 AGENTS.md 中。"
             )
         else:
             print(
                 "提示：检测到旧版 CLAUDE.md：已保留；本次不生成 CLAUDE.md。"
-                "建议加 --agents claude，合并内容后再改写为 @AGENTS.md 导入层。"
+                "建议加 --agents claude，合并内容后再改写为：项目规则在 AGENTS.md 中。"
             )
     values = placeholder_values(target, with_verify=with_verify)
     if not dry_run:

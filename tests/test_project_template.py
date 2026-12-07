@@ -45,7 +45,9 @@ def test_skill_references_exist():
 
 
 def test_project_claude_md_is_short():
-    assert len((CLAUDE / "CLAUDE.md").read_text(encoding="utf-8").splitlines()) <= 60
+    text = (CLAUDE / "CLAUDE.md").read_text(encoding="utf-8").strip()
+    assert text == "项目规则在 AGENTS.md 中。"
+    assert len(text.splitlines()) <= 5
 
 
 def test_agents_md_has_workflow():
@@ -126,9 +128,9 @@ def test_handoff_template_fields():
 def test_cursor_rule_points_to_agents():
     text = (CURSOR / ".cursor" / "rules" / "agentic-swe.mdc").read_text(encoding="utf-8")
     assert "alwaysApply: true" in text
-    assert "AGENTS.md" in text
+    assert "项目规则在 AGENTS.md 中。" in text
     assert "verify_fast" not in text
-    assert len(text.splitlines()) <= 40
+    assert len(text.splitlines()) <= 15
 
 
 def test_agents_md_mentions_review():

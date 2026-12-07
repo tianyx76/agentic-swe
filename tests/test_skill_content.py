@@ -185,9 +185,12 @@ def test_feature_list_evidence_is_array():
     assert isinstance(data["features"][0]["evidence"], list)
 
 
-def test_claude_template_lists_entry_skills():
-    text = (SKILL / "scaffold" / "claude" / "CLAUDE.md").read_text(
-        encoding="utf-8"
-    )
-    assert "using-agentic-swe" in text
-    assert "init" in text
+def test_claude_and_cursor_templates_point_to_agents_only():
+    claude = (SKILL / "scaffold" / "claude" / "CLAUDE.md").read_text(encoding="utf-8")
+    cursor = (
+        SKILL / "scaffold" / "cursor" / ".cursor" / "rules" / "agentic-swe.mdc"
+    ).read_text(encoding="utf-8")
+    assert claude.strip() == "项目规则在 AGENTS.md 中。"
+    assert "项目规则在 AGENTS.md 中。" in cursor
+    assert "using-agentic-swe" not in claude
+    assert "Stop hook" not in cursor

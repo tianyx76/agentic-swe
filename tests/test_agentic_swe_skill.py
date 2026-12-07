@@ -458,7 +458,10 @@ def test_init_python_full_adapters(tmp_path):
     assert "python -m pyright" not in agents  # 未声明 pyright 则不写
     assert "python -m ruff" not in agents
     assert "python -I scripts/verify.py" in agents
-    assert (tmp_path / "CLAUDE.md").read_text(encoding="utf-8").startswith("@AGENTS.md")
+    assert "项目规则在 AGENTS.md 中" in (tmp_path / "CLAUDE.md").read_text(encoding="utf-8")
+    assert "项目规则在 AGENTS.md 中" in (
+        tmp_path / ".cursor" / "rules" / "agentic-swe.mdc"
+    ).read_text(encoding="utf-8")
     progress = (tmp_path / "docs" / "workflow" / "progress.md").read_text(encoding="utf-8")
     assert date.today().isoformat() in progress
     assert "关键决策" in progress

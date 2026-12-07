@@ -39,7 +39,7 @@ global/（--global）→ ~/.claude 层
 
 ## 迁移
 
-- 仅有旧 `CLAUDE.md`：`--apply --agents claude` 补核心，再合并内容，首行 `@AGENTS.md`。
+- 仅有旧 `CLAUDE.md`：`--apply --agents claude` 补核心，再合并内容进 `AGENTS.md`，`CLAUDE.md` 只留「项目规则在 AGENTS.md 中。」
 - 旧 `session-handoff.md` → `docs/workflow/HANDOFF.md` 后删旧文件。
 - `evidence` 字符串 → 数组；`intent.md` → `spec.md`，字段 `intent` → `spec`。
 - 不写 `.bak`；回滚用 git。

@@ -52,7 +52,7 @@ python -I "${CLAUDE_SKILL_DIR}/scripts/check_init.py" --target <项目> --agents
 
 ### 审计 / 修复
 
-跑同上验收命令。缺文件 → 再 `--apply` 补齐。已有 `AGENTS.md`/`CLAUDE.md` 需合并时：读旧文 + 模板结构，项目事实进 `AGENTS.md`，Claude 专属留在 `CLAUDE.md`（首行 `@AGENTS.md`）；不生成 `.bak`，回滚靠 git。合并后再验收。
+跑同上验收命令。缺文件 → 再 `--apply` 补齐。已有 `AGENTS.md`/`CLAUDE.md` 需合并时：读旧文 + 模板结构，项目事实进 `AGENTS.md`，`CLAUDE.md` / Cursor 规则只留「项目规则在 AGENTS.md 中。」；不生成 `.bak`，回滚靠 git。合并后再验收。
 
 迁移要点（旧 `intent.md`→`spec.md`、`evidence` 改数组、旧 handoff 文件）见 [setup.md](references/setup.md)。
 

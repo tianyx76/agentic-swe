@@ -1,13 +1,6 @@
 ---
-description: Agentic SWE（以 AGENTS.md 为准）
+description: 指向 AGENTS.md
 alwaysApply: true
 ---
 
-# Cursor
-
-项目规则以 `AGENTS.md` 为准。本规则只补 Cursor 机制：
-
-- 先读 `@AGENTS.md`；用 `@path` 引用文件，不要把长文复制进规则
-- 多文件改动先用 Agent 模式读相关文件，再改
-- Cursor 无 Claude 式 Stop hook；完成前按 `AGENTS.md` 命令自跑并贴输出（可选 `scripts/verify.py` 仅增强）
-- 长流程跟 agentic-swe 技能走，不写进本规则
+项目规则在 AGENTS.md 中。
