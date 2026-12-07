@@ -60,6 +60,8 @@ def test_agents_md_has_workflow():
     assert "同一变更交付面" in text
     assert "配置" in text and "CI" in text
     assert "与语言无关" in text
+    assert "评审" in text and "子 agent" in text
+    assert "不自我审查" in text
 
 
 def test_readme_has_scope_and_security():
@@ -74,6 +76,7 @@ def test_readme_has_scope_and_security():
     assert "semver" not in text.lower()
     assert "通用性" in text or "技术栈无关" in text
     assert "同一变更交付面" in text
+    assert "子 agent" in text
 
 
 def test_feature_list_schema():
